@@ -54,7 +54,7 @@ router.get(
     ]);
 
     const settingsMap = Object.fromEntries(
-      settings.map((s) => [s.key, s.value])
+      settings.map((s: any) => [s.key, s.value])
     );
 
     res.json({
