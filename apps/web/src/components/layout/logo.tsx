@@ -13,7 +13,7 @@ export function Logo({
   return (
     <Link
       href="/"
-      aria-label={`${site.name} — home`}
+      aria-label={`${site.name} - home`}
       className={cn("group flex items-center gap-2.5", className)}
     >
       <span className="relative grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-soft ring-1 ring-inset ring-white/10">

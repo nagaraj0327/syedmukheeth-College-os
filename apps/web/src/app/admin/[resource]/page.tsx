@@ -31,13 +31,13 @@ function Cell({ column, row }: { column: ColumnDef; row: Row }) {
     );
   }
   if (column.type === "badge") {
-    return value ? <Badge variant="muted">{String(value)}</Badge> : <span className="text-muted-foreground">—</span>;
+    return value ? <Badge variant="muted">{String(value)}</Badge> : <span className="text-muted-foreground"> - </span>;
   }
   if (column.type === "image") {
     return value ? (
       <Image src={String(value)} alt="" width={48} height={32} className="h-8 w-12 rounded object-cover" />
     ) : (
-      <span className="text-muted-foreground">—</span>
+      <span className="text-muted-foreground"> - </span>
     );
   }
   if (column.type === "date") {
@@ -46,10 +46,10 @@ function Cell({ column, row }: { column: ColumnDef; row: Row }) {
         {new Date(String(value)).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
       </span>
     ) : (
-      <span className="text-muted-foreground">—</span>
+      <span className="text-muted-foreground"> - </span>
     );
   }
-  return <span className="line-clamp-1">{value === null || value === undefined || value === "" ? "—" : String(value)}</span>;
+  return <span className="line-clamp-1">{value === null || value === undefined || value === "" ? " - " : String(value)}</span>;
 }
 
 export default function ResourceListPage() {

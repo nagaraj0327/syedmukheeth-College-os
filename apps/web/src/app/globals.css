@@ -23,11 +23,11 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.02 265);
 
-  /* Brand — deep indigo */
+  /* Brand - deep indigo */
   --primary: oklch(0.42 0.14 264);
   --primary-foreground: oklch(0.98 0.01 264);
 
-  /* Brand accent — warm gold */
+  /* Brand accent - warm gold */
   --gold: oklch(0.79 0.12 78);
   --gold-foreground: oklch(0.27 0.06 70);
 

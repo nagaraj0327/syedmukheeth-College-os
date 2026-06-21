@@ -19,7 +19,7 @@ export function Hero({
 }) {
   return (
     <section className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
-      {/* Background mesh — a single tasteful radial, not a cheap gradient */}
+      {/* Background mesh - a single tasteful radial, not a cheap gradient */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"

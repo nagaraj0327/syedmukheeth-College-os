@@ -36,7 +36,7 @@ export function Placements({ items = seedStats }: { items?: Stat[] }) {
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-primary-foreground/80">
                   A dedicated placement cell, year-round industry engagement, and
-                  alumni who hire — the result is one of the strongest records in
+                  alumni who hire - the result is one of the strongest records in
                   the country.
                 </p>
               </Reveal>

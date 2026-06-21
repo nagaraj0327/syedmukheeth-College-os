@@ -17,7 +17,7 @@ export default function PlacementsPage() {
       <PageHero
         eyebrow="Placements 2025"
         title="A placement record that speaks for itself"
-        description="Year-round industry engagement, a dedicated placement cell, and an alumni network that hires — turning ambition into offers."
+        description="Year-round industry engagement, a dedicated placement cell, and an alumni network that hires - turning ambition into offers."
         crumbs={[{ label: "Placements" }]}
       />
       <Placements />

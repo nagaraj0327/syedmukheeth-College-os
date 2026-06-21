@@ -46,7 +46,7 @@ export function ConfirmDialog({
               </Button>
             </Dialog.Close>
             <Button variant="destructive" onClick={onConfirm} disabled={loading}>
-              {loading ? "Deleting…" : confirmLabel}
+              {loading ? "Deleting..." : confirmLabel}
             </Button>
           </div>
         </Dialog.Content>

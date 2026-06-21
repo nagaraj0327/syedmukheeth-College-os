@@ -100,7 +100,7 @@ export const highlights: Highlight[] = [
     icon: "Award",
     title: "Ranked & accredited",
     description:
-      "NAAC A++, NBA accreditation, and a place in India's NIRF Top 50 — credentials that travel.",
+      "NAAC A++, NBA accreditation, and a place in India's NIRF Top 50 - credentials that travel.",
   },
   {
     icon: "FlaskConical",
@@ -186,7 +186,7 @@ export type Testimonial = {
 export const testimonials: Testimonial[] = [
   {
     quote:
-      "Veritas didn't just teach me to code — it taught me to think in systems. I walked into my first day at Google already knowing how to ship.",
+      "Veritas didn't just teach me to code - it taught me to think in systems. I walked into my first day at Google already knowing how to ship.",
     name: "Ananya Rao",
     role: "Software Engineer, Google • CSE '24",
     avatar:
@@ -202,7 +202,7 @@ export const testimonials: Testimonial[] = [
   },
   {
     quote:
-      "The placement cell treats your career like their KPI. Mock interviews, referrals, negotiation coaching — they were in my corner the whole way.",
+      "The placement cell treats your career like their KPI. Mock interviews, referrals, negotiation coaching - they were in my corner the whole way.",
     name: "Priya Nair",
     role: "Product Manager, Microsoft • MBA '24",
     avatar:
@@ -221,7 +221,7 @@ export type EventItem = {
 
 export const events: EventItem[] = [
   {
-    title: "Veritas TechFest 2026 — National Hackathon",
+    title: "Veritas TechFest 2026 - National Hackathon",
     date: "2026-07-18",
     day: "18",
     month: "JUL",
@@ -237,7 +237,7 @@ export const events: EventItem[] = [
     location: "Auditorium A",
   },
   {
-    title: "Annual Cultural Carnival — Élan",
+    title: "Annual Cultural Carnival - Élan",
     date: "2026-08-09",
     day: "09",
     month: "AUG",

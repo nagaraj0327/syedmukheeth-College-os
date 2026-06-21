@@ -234,7 +234,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           className="h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         >
-          {!field.required && <option value="">—</option>}
+          {!field.required && <option value=""> - </option>}
           {(options ?? []).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

@@ -3,7 +3,7 @@
  *
  * Fetches from the CollegeOS API with ISR (`revalidate`) and gracefully falls
  * back to the bundled seed content (`content.ts` / `site.ts`) whenever the API
- * is unreachable or returns nothing — so the marketing site is never broken,
+ * is unreachable or returns nothing - so the marketing site is never broken,
  * and CMS edits go live within the revalidation window.
  */
 import { API_URL } from "@/lib/api-client";
@@ -61,7 +61,7 @@ export type LandingData = {
 const seedHero: HeroContent = {
   eyebrow: site.accreditation,
   title: "Where ambition meets excellence.",
-  subtitle: `${site.name} is a future-ready university shaping the engineers, researchers, and leaders of tomorrow — with world-class faculty, industry-grade labs, and outcomes that speak for themselves.`,
+  subtitle: `${site.name} is a future-ready university shaping the engineers, researchers, and leaders of tomorrow - with world-class faculty, industry-grade labs, and outcomes that speak for themselves.`,
   primaryCtaLabel: "Apply for 2026",
   primaryCtaHref: "/admissions",
   secondaryCtaLabel: "Take a campus tour",

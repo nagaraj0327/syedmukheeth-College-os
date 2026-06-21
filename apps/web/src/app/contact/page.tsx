@@ -9,14 +9,14 @@ import { ContactForm } from "@/components/sections/contact-form";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Get in touch with ${site.name} — admissions enquiries, campus visits, and general questions.`,
+  description: `Get in touch with ${site.name} - admissions enquiries, campus visits, and general questions.`,
 };
 
 const details = [
   { icon: MapPin, label: "Visit us", value: site.contact.address },
   { icon: Phone, label: "Call us", value: site.contact.phone, href: `tel:${site.contact.phone}` },
   { icon: Mail, label: "Email us", value: site.contact.email, href: `mailto:${site.contact.email}` },
-  { icon: Clock, label: "Office hours", value: "Mon–Sat, 9:00 AM – 5:00 PM IST" },
+  { icon: Clock, label: "Office hours", value: "Mon - Sat, 9:00 AM - 5:00 PM IST" },
 ];
 
 export default function ContactPage() {
@@ -25,7 +25,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="We'd love to hear from you"
-        description="Questions about programs, admissions, or a campus visit? Reach out — a real person will get back to you."
+        description="Questions about programs, admissions, or a campus visit? Reach out - a real person will get back to you."
         crumbs={[{ label: "Contact" }]}
       />
 

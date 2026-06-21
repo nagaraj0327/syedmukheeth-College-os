@@ -24,7 +24,7 @@ export function Happenings({
         <SectionHeading
           eyebrow="Happening at Veritas"
           title="There's always something on"
-          description="From flagship hackathons to guest lectures and cultural carnivals — campus rarely sleeps."
+          description="From flagship hackathons to guest lectures and cultural carnivals - campus rarely sleeps."
         />
 
         <div className="grid gap-10 lg:grid-cols-[1fr_1fr]">

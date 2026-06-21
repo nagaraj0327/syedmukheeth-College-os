@@ -2,9 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Eye, EyeOff, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
 
 import { site } from "@/lib/site";
+import { usePortalAuth } from "@/components/portal/auth-provider";
+import { ApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +16,37 @@ import { Container } from "@/components/section";
 import { Logo } from "@/components/layout/logo";
 
 export default function LoginPage() {
+  const { status, login } = usePortalAuth();
+  const router = useRouter();
   const [showPassword, setShowPassword] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+
+  // Already signed in → straight to the portal.
+  React.useEffect(() => {
+    if (status === "authenticated") router.replace("/zone");
+  }, [status, router]);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setSubmitting(true);
+    try {
+      const user = await login(
+        String(form.get("email")).trim(),
+        String(form.get("password"))
+      );
+      toast.success(`Welcome back, ${user.name.split(" ")[0]}`);
+      router.replace("/zone");
+    } catch (err) {
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : "Couldn't reach the server. Is the API running?";
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <Container className="flex min-h-[calc(100vh-4rem)] items-center justify-center py-28">
@@ -26,7 +60,7 @@ export default function LoginPage() {
               One account for everything Veritas.
             </h2>
             <p className="text-primary-foreground/80">
-              Attendance, results, fees, placements, and notices — your entire
+              Attendance, results, fees, placements, and notices - your entire
               campus, in one secure portal.
             </p>
             <span className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs">
@@ -44,13 +78,17 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form
-            className="flex flex-col gap-5"
-            onSubmit={(e) => e.preventDefault()}
-          >
+          <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email or roll number</Label>
-              <Input id="email" type="text" placeholder="you@veritas.edu" autoComplete="username" />
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="you@veritas.edu"
+                autoComplete="username"
+              />
             </div>
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
@@ -62,7 +100,9 @@ export default function LoginPage() {
               <div className="relative">
                 <Input
                   id="password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  required
                   placeholder="••••••••"
                   autoComplete="current-password"
                   className="pr-10"
@@ -78,9 +118,15 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit" size="lg" className="w-full">
-              Sign in
-              <ArrowRight className="size-4" />
+            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+              {submitting ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <>
+                  Sign in
+                  <ArrowRight className="size-4" />
+                </>
+              )}
             </Button>
           </form>
 
@@ -91,10 +137,14 @@ export default function LoginPage() {
             </Link>
           </p>
 
-          <p className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
-            Authentication is activated in a later build phase — this is the
-            production-ready UI.
-          </p>
+          <div className="rounded-lg bg-muted px-3 py-2.5 text-center text-xs text-muted-foreground">
+            <p className="font-medium text-foreground">Demo accounts</p>
+            <p className="mt-1">
+              student@veritas.edu · faculty@veritas.edu
+              <br />
+              password: <span className="font-medium text-foreground">Portal123!</span>
+            </p>
+          </div>
         </div>
       </div>
     </Container>

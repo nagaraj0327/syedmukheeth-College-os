@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 const values = [
-  { icon: Target, title: "Mission", body: "To deliver an education that is rigorous, relevant, and radically student-centred — preparing graduates to lead in a changing world." },
+  { icon: Target, title: "Mission", body: "To deliver an education that is rigorous, relevant, and radically student-centred - preparing graduates to lead in a changing world." },
   { icon: Eye, title: "Vision", body: "To be among the world's most respected institutions for engineering, research, and ethical leadership by 2035." },
   { icon: Heart, title: "Inclusion", body: "Talent is everywhere; opportunity should be too. Need-blind scholarships keep our doors open to all." },
   { icon: ShieldCheck, title: "Integrity", body: "Academic honesty and institutional transparency are non-negotiable foundations of everything we do." },
@@ -54,7 +54,7 @@ export default function AboutPage() {
             <p className="leading-relaxed text-muted-foreground">
               What began as a single engineering college in {site.established} has
               become a multidisciplinary university spanning engineering, sciences,
-              and management — united by one belief: that education should change
+              and management - united by one belief: that education should change
               the trajectory of a life.
             </p>
             <p className="leading-relaxed text-muted-foreground">

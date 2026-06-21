@@ -8,6 +8,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { Container, Section, SectionHeading } from "@/components/section";
 import { Reveal } from "@/components/motion/reveal";
 import { CTA } from "@/components/sections/cta";
+import { AdmissionForm } from "@/components/sections/admission-form";
 
 export const metadata: Metadata = {
   title: "Admissions",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 const steps = [
   { icon: FileText, title: "Create your application", body: "Register with your email and start an application in minutes. Save and return any time." },
   { icon: UploadCloud, title: "Upload documents", body: "Submit transcripts, ID, and test scores securely. We'll tell you exactly what's needed." },
-  { icon: CheckCircle2, title: "Track your status", body: "Follow your application in real time — from review to interview to decision." },
+  { icon: CheckCircle2, title: "Track your status", body: "Follow your application in real time - from review to interview to decision." },
   { icon: GraduationCap, title: "Accept & enroll", body: "Receive your offer, accept online, and complete enrolment with your admission number." },
 ];
 
@@ -66,7 +67,7 @@ export default function AdmissionsPage() {
           </ol>
           <Reveal className="flex justify-center">
             <Button size="lg" asChild>
-              <Link href="/login">
+              <Link href="#apply">
                 Start your application
                 <ArrowRight className="size-4" />
               </Link>
@@ -113,15 +114,15 @@ export default function AdmissionsPage() {
             <h2 className="text-3xl font-semibold">Clear, predictable costs</h2>
             <div className="rounded-2xl border border-border bg-card p-7 shadow-soft">
               <div className="flex items-baseline justify-between border-b border-border pb-4">
-                <span className="text-muted-foreground">B.Tech — per year</span>
+                <span className="text-muted-foreground">B.Tech - per year</span>
                 <span className="font-serif text-2xl font-semibold">₹2.4 L</span>
               </div>
               <div className="flex items-baseline justify-between border-b border-border py-4">
-                <span className="text-muted-foreground">MBA — per year</span>
+                <span className="text-muted-foreground">MBA - per year</span>
                 <span className="font-serif text-2xl font-semibold">₹3.1 L</span>
               </div>
               <div className="flex items-baseline justify-between pt-4">
-                <span className="text-muted-foreground">Hostel & mess — per year</span>
+                <span className="text-muted-foreground">Hostel & mess - per year</span>
                 <span className="font-serif text-2xl font-semibold">₹1.2 L</span>
               </div>
               <p className="mt-5 text-xs text-muted-foreground">
@@ -129,6 +130,35 @@ export default function AdmissionsPage() {
               </p>
             </div>
           </div>
+        </Container>
+      </Section>
+
+      {/* Application form */}
+      <Section id="apply" className="bg-muted/30">
+        <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="flex flex-col gap-4">
+            <Badge variant="default" className="w-fit">
+              <FileText className="size-3.5" /> Apply now
+            </Badge>
+            <h2 className="text-3xl font-semibold">Start your 2026 application</h2>
+            <p className="text-muted-foreground">
+              Tell us a little about yourself and the program you&apos;re aiming
+              for. Our admissions team reviews every application personally and
+              replies within two working days.
+            </p>
+            <ul className="mt-2 flex flex-col gap-2 text-sm text-muted-foreground">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="size-4 text-success" /> No application fee to start
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="size-4 text-success" /> Merit scholarships considered automatically
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="size-4 text-success" /> Track your status anytime
+              </li>
+            </ul>
+          </div>
+          <AdmissionForm />
         </Container>
       </Section>
 

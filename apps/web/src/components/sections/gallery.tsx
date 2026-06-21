@@ -17,7 +17,7 @@ export function Gallery({ items = seedGallery }: { items?: GalleryImage[] }) {
             align="left"
             eyebrow="Campus life"
             title="A campus built for belonging"
-            description="200 acres of studios, courts, residences, and quiet corners — where lifelong friendships and the occasional 2 a.m. breakthrough happen."
+            description="200 acres of studios, courts, residences, and quiet corners - where lifelong friendships and the occasional 2 a.m. breakthrough happen."
           />
           <Reveal delay={0.1}>
             <Button variant="outline" asChild>

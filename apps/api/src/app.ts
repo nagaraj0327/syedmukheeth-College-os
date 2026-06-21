@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from "./middleware/error";
 import authRoutes from "./routes/auth";
 import adminRoutes from "./routes/admin";
 import publicRoutes from "./routes/public";
+import portalRoutes from "./routes/portal";
 
 export function createApp() {
   const app = express();
@@ -36,6 +37,7 @@ export function createApp() {
 
   app.use("/api/auth", authLimiter, authRoutes);
   app.use("/api/public", publicRoutes);
+  app.use("/api/portal", portalRoutes);
   app.use("/api/admin", adminRoutes);
 
   app.use(notFoundHandler);

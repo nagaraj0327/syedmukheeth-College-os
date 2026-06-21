@@ -15,7 +15,7 @@ export default function CampusLifePage() {
     <>
       <PageHero
         eyebrow="Campus Life"
-        title="More than a campus — a community"
+        title="More than a campus - a community"
         description="Sports, societies, residences, and the friendships that outlast the degree. This is where ambition finds its people."
         crumbs={[{ label: "Campus Life" }]}
       />

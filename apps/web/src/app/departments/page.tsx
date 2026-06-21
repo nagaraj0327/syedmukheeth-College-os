@@ -10,7 +10,7 @@ import { Reveal } from "@/components/motion/reveal";
 export const metadata: Metadata = {
   title: "Departments",
   description:
-    "Explore the academic departments at Veritas — engineering, sciences, and management, each led by accomplished faculty.",
+    "Explore the academic departments at Veritas - engineering, sciences, and management, each led by accomplished faculty.",
 };
 
 const departments = [
@@ -28,7 +28,7 @@ export default function DepartmentsPage() {
       <PageHero
         eyebrow="Departments"
         title="Six departments, one standard of excellence"
-        description="Each department pairs rigorous academics with active research and deep industry ties — led by faculty who are leaders in their fields."
+        description="Each department pairs rigorous academics with active research and deep industry ties - led by faculty who are leaders in their fields."
         crumbs={[{ label: "Departments" }]}
       />
 

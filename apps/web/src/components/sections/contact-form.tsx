@@ -56,14 +56,14 @@ export function ContactForm() {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="subject">Subject</Label>
-        <Input id="subject" name="subject" required placeholder="Admission enquiry — B.Tech CSE" />
+        <Input id="subject" name="subject" required placeholder="Admission enquiry - B.Tech CSE" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="message">Message</Label>
         <Textarea id="message" name="message" required placeholder="How can we help?" />
       </div>
       <Button type="submit" size="lg" disabled={status === "submitting"}>
-        {status === "submitting" ? "Sending…" : "Send message"}
+        {status === "submitting" ? "Sending..." : "Send message"}
         <Send className="size-4" />
       </Button>
     </form>

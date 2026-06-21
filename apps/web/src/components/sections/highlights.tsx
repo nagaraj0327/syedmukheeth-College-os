@@ -34,7 +34,7 @@ export function Highlights() {
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/85">
                   GPU clusters, semiconductor fab access, EV powertrains, and BSL-2
-                  bio labs — students build on the same tools industry runs on.
+                  bio labs - students build on the same tools industry runs on.
                 </p>
               </div>
             </article>

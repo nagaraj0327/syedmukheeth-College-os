@@ -46,7 +46,7 @@ e:\CollegeOs\
 │     │  ├─ app.ts              # express app (middleware + routes)
 │     │  ├─ env.ts              # env parsing/validation
 │     │  ├─ schemas.ts          # zod create/update schemas per model
-│     │  ├─ routes/             # auth.ts, public.ts, admin.ts
+│     │  ├─ routes/             # auth.ts, public.ts, portal.ts, admin.ts
 │     │  ├─ middleware/         # auth.ts (requireAuth/requireRole), error.ts
 │     │  └─ lib/                # crud.ts (generic CRUD factory), http.ts,
 │     │                         #   jwt.ts, slug.ts
@@ -82,7 +82,10 @@ Browser ──> Next.js (apps/web) ──HTTP──> Express API (apps/api) ─�
 - `server.ts` boots `createApp()` and listens on `env.port` (default 4000).
 - `app.ts` middleware order: `helmet` → `cors` (allow-list) → `express.json`
   (1MB) → `morgan` (dev) → routes → `notFoundHandler` → `errorHandler`.
-- Routes mounted: `/api/auth` (rate-limited), `/api/public`, `/api/admin`.
+- Routes mounted: `/api/auth` (rate-limited), `/api/public`, `/api/portal`
+  (any signed-in role; role-filtered reads — notices, courses, students roster,
+  open placement drives, plus the signed-in student's attendance + results),
+  `/api/admin` (ADMIN-only CRUD).
 - **Generic CRUD factory** (`lib/crud.ts`): given a Prisma delegate + zod
   create/update schemas + orderBy + optional transform, produces a router with
   list/read/create/update/delete, guarded by `requireAuth` + `requireRole("ADMIN")`.
@@ -116,22 +119,46 @@ PostgreSQL via Prisma. Key models (see `packages/db/prisma/schema.prisma`):
   isPublished, publishedAt`.
 - **Event**: `title, slug(unique), description, category, location, startsAt,
   endsAt?, coverImage?, isPublished`.
+- **Notice**: `title, body, category, audience(NoticeAudience:
+  ALL|STUDENT|FACULTY), pinned, isPublished, publishedAt`. Portal-facing
+  announcements, filtered by the signed-in user's role.
 - **Department**: `name, slug(unique), description, icon, hodName?, order`;
   has many Course, Faculty.
 - **Course**: `title, slug(unique), level, durationLabel, description, seats,
   icon, isPublished, order, departmentId?` (→ Department, SetNull).
 - **Faculty**: `name, designation, email?, photoUrl?, bio, order, departmentId?`.
+- **AttendanceRecord**: `studentId→User, subject, semester, conducted, attended`
+  (unique per student+semester+subject). Percentage derived.
+- **Grade**: `studentId→User, subject, semester, credits, grade, points`
+  (unique per student+semester+subject). SGPA/CGPA derived from credit-weighted
+  points.
 - **Recruiter**: `name, logoUrl?, order`.
+- **PlacementDrive**: `company, role, ctcLabel, location, eligibility, minCgpa,
+  description, logoUrl?, applyUrl?, deadline?, isOpen, order`. Shown to students
+  in the portal (open drives); managed in the CMS.
 - **Testimonial**: `quote, name, role, avatarUrl?, isPublished, order`.
 - **GalleryImage**: `src, alt, span?("tall"|"wide"), order`.
+- **Application**: `name, email, phone, program, message, status(ApplicationStatus:
+  NEW|REVIEWING|ACCEPTED|REJECTED)`. Submitted from `/admissions`, triaged in CMS.
+- **LibraryResource**: `title, author, type(LibraryType: BOOK|EBOOK|JOURNAL|PAPER|
+  NOTES), subject, year?, url?, available, order`. Public catalog on `/library`.
+- **Alumni**: `name, batchYear, program, company, role, location, photoUrl?,
+  linkedinUrl?, quote, featured, order`. Public directory on `/alumni`.
 
 Indexes on publish/order/group fields for list query performance.
 
 ## API Design
 
 - REST, JSON, `{ data }` envelope on success; `{ error, details? }` on failure.
-- Public reads return only published/active records.
+- Public reads return only published/active records (`/content`, `/news`,
+  `/events`, `/library`, `/alumni`). `POST /api/public/applications` accepts
+  anonymous admission submissions (zod-validated, rate-limited 10/hr/IP).
+  `POST /api/public/assistant` (rate-limited 40/15min) proxies Google Gemini
+  (`lib/gemini.ts`, key-pool failover) with a system prompt grounded in live DB
+  facts; degrades to 503 when no `GEMINI_API_KEYS` are set.
 - Admin writes: `POST /` (201), `PUT /:id`, `DELETE /:id` (204), all ADMIN-gated.
+- `GET /api/admin/stats-overview` (ADMIN): aggregate dashboard counts +
+  applications-by-status + users-by-role (one request for the analytics view).
 - See `PROJECT_CONTEXT.md` → APIs for the full endpoint list.
 
 ## Authentication Flow

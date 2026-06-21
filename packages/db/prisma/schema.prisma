@@ -34,6 +34,9 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  attendance AttendanceRecord[]
+  grades     Grade[]
+
   @@index([role])
 }
 
@@ -123,6 +126,33 @@ model Event {
 }
 
 // ---------------------------------------------------------------------------
+// Portal notices
+// ---------------------------------------------------------------------------
+
+/// Audience targeting for a notice. The portal filters by the signed-in user's
+/// role; ADMIN / PLACEMENT_OFFICER see everything.
+enum NoticeAudience {
+  ALL
+  STUDENT
+  FACULTY
+}
+
+model Notice {
+  id          String         @id @default(cuid())
+  title       String
+  body        String         @default("")
+  category    String         @default("General")
+  audience    NoticeAudience @default(ALL)
+  pinned      Boolean        @default(false)
+  isPublished Boolean        @default(true)
+  publishedAt DateTime       @default(now())
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([isPublished, pinned, publishedAt])
+}
+
+// ---------------------------------------------------------------------------
 // Academics
 // ---------------------------------------------------------------------------
 
@@ -180,6 +210,72 @@ model Faculty {
 }
 
 // ---------------------------------------------------------------------------
+// Student records (attendance & results)
+// ---------------------------------------------------------------------------
+
+/// Per-subject attendance for a student in a given semester. Percentage is
+/// derived (attended / conducted) — stored as raw counts so it stays accurate.
+model AttendanceRecord {
+  id        String   @id @default(cuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject   String
+  semester  Int      @default(1)
+  conducted Int      @default(0)
+  attended  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, semester, subject])
+  @@index([studentId, semester])
+}
+
+/// A graded subject for a student in a semester. `points` are the grade points
+/// (0–10); SGPA/CGPA are computed from points weighted by `credits`.
+model Grade {
+  id        String   @id @default(cuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject   String
+  semester  Int      @default(1)
+  credits   Int      @default(3)
+  grade     String   @default("")
+  points    Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, semester, subject])
+  @@index([studentId, semester])
+}
+
+// ---------------------------------------------------------------------------
+// Admissions
+// ---------------------------------------------------------------------------
+
+enum ApplicationStatus {
+  NEW
+  REVIEWING
+  ACCEPTED
+  REJECTED
+}
+
+/// A prospective-student application submitted from the public `/admissions`
+/// page. Reviewed and progressed through the CMS by admins.
+model Application {
+  id        String            @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  program   String
+  message   String            @default("")
+  status    ApplicationStatus @default(NEW)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
 // Placements & social proof
 // ---------------------------------------------------------------------------
 
@@ -192,6 +288,27 @@ model Recruiter {
   updatedAt DateTime @updatedAt
 
   @@index([order])
+}
+
+/// A campus placement drive students can see in the portal and apply to.
+model PlacementDrive {
+  id          String    @id @default(cuid())
+  company     String
+  role        String
+  ctcLabel    String    @default("")
+  location    String    @default("")
+  eligibility String    @default("")
+  minCgpa     Float     @default(0)
+  description String    @default("")
+  logoUrl     String?
+  applyUrl    String?
+  deadline    DateTime?
+  isOpen      Boolean   @default(true)
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isOpen, order])
 }
 
 model Testimonial {
@@ -217,5 +334,60 @@ model GalleryImage {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([order])
+}
+
+// ---------------------------------------------------------------------------
+// Alumni
+// ---------------------------------------------------------------------------
+
+/// An alumnus profile shown in the public alumni directory.
+model Alumni {
+  id         String   @id @default(cuid())
+  name       String
+  batchYear  Int
+  program    String   @default("")
+  company    String   @default("")
+  role       String   @default("")
+  location   String   @default("")
+  photoUrl   String?
+  linkedinUrl String?
+  quote      String   @default("")
+  featured   Boolean  @default(false)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([batchYear])
+  @@index([order])
+}
+
+// ---------------------------------------------------------------------------
+// Digital library
+// ---------------------------------------------------------------------------
+
+enum LibraryType {
+  BOOK
+  EBOOK
+  JOURNAL
+  PAPER
+  NOTES
+}
+
+/// A catalog entry in the digital library (ebook, journal, question paper, etc.).
+model LibraryResource {
+  id        String      @id @default(cuid())
+  title     String
+  author    String      @default("")
+  type      LibraryType @default(EBOOK)
+  subject   String      @default("General")
+  year      Int?
+  url       String?
+  available Boolean     @default(true)
+  order     Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([type, subject])
   @@index([order])
 }

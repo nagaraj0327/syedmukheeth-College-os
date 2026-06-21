@@ -8,7 +8,7 @@ export const site = {
   shortName: "Veritas",
   tagline: "Where ambition meets excellence.",
   description:
-    "Veritas Institute of Technology is a future-ready university shaping the engineers, researchers, and leaders of tomorrow — with world-class faculty, industry-grade labs, and outcomes that speak for themselves.",
+    "Veritas Institute of Technology is a future-ready university shaping the engineers, researchers, and leaders of tomorrow - with world-class faculty, industry-grade labs, and outcomes that speak for themselves.",
   url: "https://veritas.edu",
   established: 1998,
   accreditation: "NAAC A++ • NBA Accredited • NIRF Top 50",

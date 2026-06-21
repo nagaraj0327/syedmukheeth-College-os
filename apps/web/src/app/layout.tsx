@@ -5,6 +5,7 @@ import "./globals.css";
 import { site } from "@/lib/site";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LayoutChrome } from "@/components/layout/layout-chrome";
+import { PortalAuthProvider } from "@/components/portal/auth-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -22,7 +23,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.tagline}`,
+    default: `${site.name} - ${site.tagline}`,
     template: `%s · ${site.shortName}`,
   },
   description: site.description,
@@ -41,12 +42,12 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: site.url,
     siteName: site.name,
-    title: `${site.name} — ${site.tagline}`,
+    title: `${site.name} - ${site.tagline}`,
     description: site.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — ${site.tagline}`,
+    title: `${site.name} - ${site.tagline}`,
     description: site.description,
   },
   robots: { index: true, follow: true },
@@ -71,7 +72,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <LayoutChrome>{children}</LayoutChrome>
+          <PortalAuthProvider>
+            <LayoutChrome>{children}</LayoutChrome>
+          </PortalAuthProvider>
         </ThemeProvider>
       </body>
     </html>

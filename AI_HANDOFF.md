@@ -38,15 +38,86 @@ Colleges, and Universities. The demo tenant throughout the codebase is
   - Config-driven admin UI at `/admin` (login, dashboard, generic resource
     list + edit, settings).
   - Landing wired to the API via ISR with graceful fallback to bundled seed.
+- **Live database connected** — Neon PostgreSQL. Schema pushed, seeded, verified.
+  Connection string lives in gitignored `.env` files (`packages/db/.env`,
+  `apps/api/.env`); web env in `apps/web/.env.local`.
+- **Phase 3 — Auth + RBAC for the portal**:
+  - `PortalAuthProvider` (JWT session, any role) wired into the root layout.
+  - Working `/login` (authenticates against the API, redirects to `/zone`).
+  - Protected, role-aware `/zone` portal: `PortalShell` (role-filtered sidebar +
+    topbar + logout) and a per-role dashboard.
+  - Demo users seeded: `student@/faculty@/hod@/placement@veritas.edu`, password
+    `Portal123!`. Admin: `admin@veritas.edu` / `ChangeMe123!`.
+  - Verified: per-role login, wrong-password rejected, STUDENT→403 on admin
+    routes, typecheck + lint clean, all routes 200.
+- **Phase 4 — Portal modules**:
+  - New `Notice` model (+ `NoticeAudience` enum) and authenticated `/api/portal`
+    route: role-filtered notices, courses (+department), and a students roster
+    (FACULTY/HOD/ADMIN only). Notices also manageable in the admin CMS.
+  - Portal pages: `/zone/notices`, `/zone/courses`, `/zone/students` are real and
+    DB-backed; `/zone/attendance`, `/zone/results`, `/zone/placements` are
+    polished empty states (every sidebar link works — no 404s).
+  - Verified: role filtering correct, `/portal/students` 200/403/401 by
+    role/auth, typecheck + lint clean, all routes 200.
+- **Phase 5 — Academics (attendance + results)**:
+  - New `AttendanceRecord` and `Grade` models tied to `User`; seeded real data
+    for the demo student (6 attendance rows, 16 grades across sems 1–4).
+  - `/api/portal/attendance` and `/api/portal/results` (scoped to the signed-in
+    student). `/zone/attendance` shows overall % + shortage alerts; `/zone/results`
+    shows per-semester SGPA + credit-weighted CGPA (computed client-side).
+  - Verified against the API: attendance 90.0%, CGPA 8.79; typecheck + lint clean.
+- **Phase 6 — Admissions workflow**:
+  - New `Application` model + `ApplicationStatus` enum; public rate-limited
+    `POST /api/public/applications` (zod-validated); admin review CRUD at
+    `/api/admin/applications` + a CMS resource.
+  - `AdmissionForm` component + `#apply` section on `/admissions` (the CTA now
+    scrolls to the form).
+  - Verified: submit→201, invalid→422, admin list/status-update, 401 unauth.
+- **Phase 7 — Placements module**:
+  - New `PlacementDrive` model; admin CRUD + CMS resource; portal read
+    `GET /api/portal/placements` (open drives only).
+  - Real `/zone/placements` page: CTC, location, min-CGPA, eligibility, deadline
+    countdown, apply link.
+  - Verified: 5 open drives; admin `isOpen` toggle changes portal count; 401 unauth.
+- **Phase 8 — Digital library**:
+  - New `LibraryResource` model + `LibraryType` enum; admin CRUD + CMS resource;
+    public read `GET /api/public/library`.
+  - `getLibrary()` server data layer (`lib/library.ts`, ISR + seed fallback like
+    `cms.ts`); `/library` is now a real catalog with search + type/subject filters.
+  - Verified: 10 items across all types SSR'd; admin route serves; lint/typecheck clean.
+- **Phase 9 — Events module backend**:
+  - `getEvents()`/`getNews()` server layer (`lib/events.ts`, ISR + seed fallback)
+    + `splitEvents()`; `EventsListing` component (upcoming/past + news feed).
+  - `/events` is now live (was static); seeded past events for the split.
+  - Verified: 3 upcoming / 2 past SSR'd; all 3 sections render; lint/typecheck clean.
+- **Phase 10 — Alumni network**:
+  - New `Alumni` model; admin CRUD + CMS resource; public `GET /api/public/alumni`.
+  - `getAlumni()` server layer (`lib/alumni.ts`) + client `AlumniDirectory`
+    (search + batch/program filters); `/alumni` is now a real directory.
+  - Verified: 8 profiles / 6 batches SSR'd (live data, not fallback); lint/typecheck clean.
+- **Phase 11 — Analytics dashboard**:
+  - `GET /api/admin/stats-overview` (ADMIN-gated): per-resource counts +
+    `applicationsByStatus` + `usersByRole` (groupBy) + totalUsers + openDrives.
+  - Rebuilt `/admin` dashboard with an analytics band + breakdowns; one request
+    replaces the old per-resource fan-out.
+  - Verified: aggregates correct; STUDENT 403 / no-token 401; lint/typecheck clean.
+- **Phase 12 — AI assistant (Google Gemini)**:
+  - `lib/gemini.ts` (REST, no SDK) with key-pool failover; `POST /api/public/
+    assistant` (rate-limited) grounded in live DB facts; floating `ChatWidget` on
+    public pages. Degrades to 503 when no keys configured.
+  - Keys in gitignored `apps/api/.env` (`GEMINI_API_KEYS`); model `gemini-2.5-flash`
+    (the 2.0 models have `limit: 0` free-tier quota on these keys).
+  - Verified: grounded live replies (programs, 94.3% placement, open drives,
+    notices); 422 on empty; widget on `/` not `/admin`; lint/typecheck clean.
 
 **Partially completed**
-- **Public portal shells exist but are stubs**: `/login` and `/zone` pages are
-  scaffolding only — no real student/faculty auth or portal functionality yet.
+- **Portal modules**: all sidebar modules (notices, courses, students,
+  attendance, results, placements) are now live and DB-backed.
 
 **Not started**
-- Phases 3–15: full user auth/RBAC for non-admin roles, student/faculty portals,
-  academics module, notices, admissions workflow, placements module, library,
-  events module backends, alumni, analytics dashboard, AI assistant.
+- Phases 13–15: perf/polish, deployment (Vercel + Render + Neon), CI/tests.
+- Cross-cutting: `git init` (repo still unversioned); rotate dev DB + Gemini
+  credentials shared in chat before any public deploy.
 - Automated tests (none exist anywhere in the repo).
 - CI/CD pipeline.
 - Cloudinary image upload integration (planned; not wired).
@@ -55,27 +126,35 @@ Colleges, and Universities. The demo tenant throughout the codebase is
 
 ## Current Task
 
-Maintenance fix completed this session:
-- The hero image was a **dead Unsplash URL** (`photo-1523050854058-8df90110c9f1`
-  → HTTP 404), rendering a broken-image icon on the homepage. Replaced with a
-  verified-working graduation image (`photo-1627556704302-624286467c65`) in both
-  the hero config and the gallery, where the same dead ID was reused.
-- Added a **"Designed & built by Syed Mukheeth"** credit (LinkedIn link) to the
-  site footer.
-
-Then: established this AI-to-AI handoff documentation system (the six root
-`.md` files).
+**Phase 12 (AI assistant) — DONE this session.** Built a Google Gemini client
+(`lib/gemini.ts`, REST + key-pool failover), a grounded `POST /api/public/
+assistant` endpoint, and a floating `ChatWidget` on public pages. Verified live
+grounded replies. (Phases 3–11 and the Neon connection were done earlier in the
+session.) **All 12 feature phases are now complete** — only hardening/ship remain.
 
 ---
 
 ## Next Immediate Task
 
-1. **Verify the image + footer fix visually**: run `npm run dev` (web) and load
-   `http://localhost:3000` — confirm the hero renders and the footer shows the
-   "Syed Mukheeth" LinkedIn credit.
-2. Then pick up the **highest-priority roadmap item** (see `TASKS.md` → Pending):
-   audit remaining Unsplash URLs for rot, or begin Phase 3 (real auth/RBAC for
-   student/faculty).
+**Phases 13–15 — hardening & ship.** Suggested order:
+1. **`git init`** + a `.gitignore` check + initial commit — the repo is still
+   unversioned, so there's no rollback safety net (do this first).
+2. **CI** — a GitHub Actions workflow running `npm run lint` + per-workspace
+   typecheck + `npm run build` on push/PR.
+3. **Tests** — start with API route tests (auth, an admin CRUD, the public
+   applications submit, the assistant's no-key 503 path).
+4. **Perf/polish** — Lighthouse pass, OG images/metadata, a11y sweep.
+5. **Deploy** — Vercel (web) + Render (api) + Neon (already live). Set prod env
+   vars and **rotate the dev DB + Gemini credentials** that were shared in chat.
+
+**Patterns to reuse:** existing lint/typecheck scripts (`npm run lint`,
+`tsc --noEmit` per workspace); `README.md` deploy notes; `apps/*/.env.example`
+for the prod env var list.
+
+**To run locally:** `npm run dev:api` (port 4000) and `npm run dev:web` (port
+3000) in two terminals. The `.env` files are already populated (gitignored).
+**Demo logins:** `student@/faculty@/hod@/placement@veritas.edu` (pw `Portal123!`),
+admin `admin@veritas.edu` / `ChangeMe123!`.
 
 ---
 

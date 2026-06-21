@@ -29,6 +29,17 @@ export const newsCreate = z.object({
 });
 export const newsUpdate = newsCreate.partial();
 
+export const noticeCreate = z.object({
+  title: z.string().min(3).max(200),
+  body: z.string().default(""),
+  category: z.string().min(1).max(60).default("General"),
+  audience: z.enum(["ALL", "STUDENT", "FACULTY"]).default("ALL"),
+  pinned: z.boolean().default(false),
+  isPublished: z.boolean().default(true),
+  publishedAt: z.coerce.date().optional(),
+});
+export const noticeUpdate = noticeCreate.partial();
+
 export const eventCreate = z.object({
   title: z.string().min(3).max(200),
   description: z.string().default(""),
@@ -120,6 +131,73 @@ export const bannerCreate = z.object({
   order: z.number().int().default(0),
 });
 export const bannerUpdate = bannerCreate.partial();
+
+export const alumniCreate = z.object({
+  name: z.string().min(2).max(160),
+  batchYear: z.coerce.number().int().min(1950).max(2100),
+  program: z.string().max(120).default(""),
+  company: z.string().max(160).default(""),
+  role: z.string().max(160).default(""),
+  location: z.string().max(120).default(""),
+  photoUrl: optionalUrl,
+  linkedinUrl: optionalUrl,
+  quote: z.string().max(600).default(""),
+  featured: z.boolean().default(false),
+  order: z.number().int().default(0),
+});
+export const alumniUpdate = alumniCreate.partial();
+
+export const libraryResourceCreate = z.object({
+  title: z.string().min(1).max(240),
+  author: z.string().max(160).default(""),
+  type: z.enum(["BOOK", "EBOOK", "JOURNAL", "PAPER", "NOTES"]).default("EBOOK"),
+  subject: z.string().min(1).max(80).default("General"),
+  year: z.coerce.number().int().min(1900).max(2100).nullish(),
+  url: optionalUrl,
+  available: z.boolean().default(true),
+  order: z.number().int().default(0),
+});
+export const libraryResourceUpdate = libraryResourceCreate.partial();
+
+export const placementDriveCreate = z.object({
+  company: z.string().min(1).max(160),
+  role: z.string().min(1).max(160),
+  ctcLabel: z.string().max(60).default(""),
+  location: z.string().max(120).default(""),
+  eligibility: z.string().max(400).default(""),
+  minCgpa: z.number().min(0).max(10).default(0),
+  description: z.string().max(2000).default(""),
+  logoUrl: optionalUrl,
+  applyUrl: optionalUrl,
+  deadline: z.coerce.date().nullish(),
+  isOpen: z.boolean().default(true),
+  order: z.number().int().default(0),
+});
+export const placementDriveUpdate = placementDriveCreate.partial();
+
+export const applicationCreate = z.object({
+  name: z.string().min(2).max(120),
+  email: z.string().email(),
+  phone: z.string().min(7).max(20),
+  program: z.string().min(1).max(120),
+  message: z.string().max(1000).default(""),
+});
+export const applicationUpdate = applicationCreate.partial().extend({
+  status: z.enum(["NEW", "REVIEWING", "ACCEPTED", "REJECTED"]).optional(),
+});
+
+export const assistantMessage = z.object({
+  message: z.string().min(1).max(2000),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "model"]),
+        text: z.string().min(1).max(4000),
+      })
+    )
+    .max(12)
+    .default([]),
+});
 
 export const settingUpdate = z.object({
   value: z.any(),

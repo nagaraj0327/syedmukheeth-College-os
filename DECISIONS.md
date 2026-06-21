@@ -5,6 +5,49 @@
 
 ---
 
+### 2026-06-21 — API tsconfig: `moduleResolution: node16` (drop ignoreDeprecations)
+- **Decision:** Change `apps/api/tsconfig.json` from `module: commonjs` /
+  `moduleResolution: node` (+ `ignoreDeprecations`) to `module`/`moduleResolution:
+  "node16"`.
+- **Reason:** The installed CLI TypeScript (5.9.3) and the IDE's TS server
+  disagreed on the required `ignoreDeprecations` value for the deprecated `node`
+  resolution (`"5.0"` vs `"6.0"`), so no single value cleared both — CLI threw
+  `TS5103`. `node16` is non-deprecated under both, needs no suppression, and
+  typechecks the whole API cleanly. The app is run by `tsx` (esbuild) so the
+  emit/module setting doesn't affect runtime.
+- **Alternatives Considered:** Pin a value and accept one side erroring (bad DX);
+  bump `typescript` across all workspaces (wider blast radius); `nodenext`/
+  `bundler` (overkill / incompatible with CJS module setting).
+- **Impact:** API typechecks clean on CLI and in-editor; no behavior change.
+
+### 2026-06-21 — Phase 3 portal auth: shared JWT, role-permissive provider
+- **Decision:** Add a separate `PortalAuthProvider` for `/zone` that reuses the
+  same JWT `tokenStore` as the admin provider but accepts **any** authenticated
+  role (the portal renders role-specific views rather than gating by one role).
+  Wired it into the root layout so `/login` and `/zone` share the session.
+- **Reason:** Students/faculty/HOD/placement all use one portal; the admin
+  provider's hard `role === "ADMIN"` rejection is wrong for it. Root-level mount
+  lets login and the portal share one session and enables future header
+  integration.
+- **Alternatives Considered:** One unified provider for admin+portal (admin's
+  ADMIN-only rule conflicts); a Next.js route group `(portal)` with a shared
+  layout (more invasive folder moves); httpOnly-cookie sessions (better security,
+  deferred — tracked as debt; kept localStorage for consistency with admin now).
+- **Impact:** `/admin` pages now mount both providers (one extra `/me` call —
+  negligible). Demo users seeded for every role. RBAC verified (STUDENT→403 on
+  admin routes).
+
+### 2026-06-21 — Use Neon (serverless Postgres) as the database
+- **Decision:** Connect to a user-provided Neon PostgreSQL instance via the
+  pooled connection string; store it in gitignored `.env` files.
+- **Reason:** No local Postgres on the Windows dev box; Neon unblocks running,
+  seeding, and verifying all DB-backed phases. Pooled endpoint suits serverless
+  API hosting (Render/Vercel).
+- **Alternatives Considered:** Local Postgres/Docker (not installed); Supabase
+  (equivalent; Neon was provided).
+- **Impact:** Phases 3+ can now be built and verified for real. Secret lives only
+  in `.env` (gitignored); a generated `JWT_SECRET` replaced the insecure default.
+
 ### 2026-06-21 — Replace dead Unsplash hero image with a verified working URL
 - **Decision:** Swap hero/gallery image `photo-1523050854058-8df90110c9f1`
   (HTTP 404) for `photo-1627556704302-624286467c65` (verified 200, graduation

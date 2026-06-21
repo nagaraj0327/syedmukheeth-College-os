@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 type RevealProps = {
   children: React.ReactNode;
   className?: string;
-  /** Stagger index — multiplies the entrance delay for sequenced reveals. */
+  /** Stagger index - multiplies the entrance delay for sequenced reveals. */
   delay?: number;
   as?: "div" | "section" | "li" | "article";
 };
