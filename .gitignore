@@ -38,3 +38,10 @@ coverage/
 .claude/
 .claude
 
+# ai docs
+AI_HANDOFF.md
+ARCHITECTURE.md
+CHANGELOG.md
+DECISIONS.md
+TASKS.md
+PROJECT_CONTEXT.md
