@@ -1,0 +1,221 @@
+// CollegeOS database schema
+// PostgreSQL + Prisma. Backs the Phase 2 CMS and is extended in later phases
+// (auth/RBAC, portals, academics, admissions, placements, etc.).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Identity & access
+// ---------------------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  FACULTY
+  HOD
+  PLACEMENT_OFFICER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(ADMIN)
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([role])
+}
+
+// ---------------------------------------------------------------------------
+// Site-wide content
+// ---------------------------------------------------------------------------
+
+/// Flexible key/value store for homepage hero copy, contact info, and other
+/// singleton settings. `value` holds structured JSON.
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+enum StatGroup {
+  HOME
+  PLACEMENT
+}
+
+model Stat {
+  id        String    @id @default(cuid())
+  label     String
+  value     Float
+  prefix    String    @default("")
+  suffix    String    @default("")
+  decimals  Int       @default(0)
+  group     StatGroup @default(HOME)
+  order     Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([group, order])
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String?
+  imageUrl  String
+  ctaLabel  String?
+  ctaHref   String?
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, order])
+}
+
+// ---------------------------------------------------------------------------
+// News & events
+// ---------------------------------------------------------------------------
+
+model News {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  excerpt     String
+  body        String    @default("")
+  category    String    @default("General")
+  coverImage  String?
+  isPublished Boolean   @default(true)
+  publishedAt DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, publishedAt])
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  description String    @default("")
+  category    String    @default("Event")
+  location    String    @default("")
+  startsAt    DateTime
+  endsAt      DateTime?
+  coverImage  String?
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, startsAt])
+}
+
+// ---------------------------------------------------------------------------
+// Academics
+// ---------------------------------------------------------------------------
+
+model Department {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String    @default("")
+  icon        String    @default("Cpu")
+  hodName     String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  courses Course[]
+  faculty Faculty[]
+
+  @@index([order])
+}
+
+model Course {
+  id           String      @id @default(cuid())
+  title        String
+  slug         String      @unique
+  level        String      @default("B.Tech")
+  durationLabel String     @default("4 years")
+  description  String      @default("")
+  seats        Int         @default(0)
+  icon         String      @default("Cpu")
+  isPublished  Boolean     @default(true)
+  order        Int         @default(0)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([isPublished, order])
+  @@index([departmentId])
+}
+
+model Faculty {
+  id           String      @id @default(cuid())
+  name         String
+  designation  String      @default("Assistant Professor")
+  email        String?
+  photoUrl     String?
+  bio          String      @default("")
+  order        Int         @default(0)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([departmentId, order])
+}
+
+// ---------------------------------------------------------------------------
+// Placements & social proof
+// ---------------------------------------------------------------------------
+
+model Recruiter {
+  id        String   @id @default(cuid())
+  name      String
+  logoUrl   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  quote       String
+  name        String
+  role        String
+  avatarUrl   String?
+  isPublished Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, order])
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  src       String
+  alt       String
+  span      String?  // "tall" | "wide" | null
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+}

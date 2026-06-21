@@ -1,0 +1,28 @@
+{
+  "name": "collegeos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CollegeOS — a modern SaaS-style college digital platform.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=@collegeos/api",
+    "build": "npm run build --workspace=apps/web",
+    "build:api": "npm run build --workspace=@collegeos/api",
+    "start": "npm run start --workspace=apps/web",
+    "start:api": "npm run start --workspace=@collegeos/api",
+    "lint": "npm run lint --workspace=apps/web",
+    "db:generate": "npm run generate --workspace=@collegeos/db",
+    "db:push": "npm run push --workspace=@collegeos/db",
+    "db:migrate": "npm run migrate --workspace=@collegeos/db",
+    "db:seed": "npm run seed --workspace=@collegeos/db",
+    "db:studio": "npm run studio --workspace=@collegeos/db"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
