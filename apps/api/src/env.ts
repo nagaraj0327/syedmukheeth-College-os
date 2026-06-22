@@ -20,6 +20,7 @@ export const env = {
     .filter(Boolean),
   jwtSecret: required("JWT_SECRET", "dev-insecure-secret-change-me"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "1d",
+  demoPortalLoginEnabled: process.env.DEMO_PORTAL_LOGIN !== "false",
   // AI assistant (Google Gemini). Multiple keys are rotated on failure to ride
   // out free-tier rate limits. Empty = assistant disabled (degrades gracefully).
   geminiApiKeys: (process.env.GEMINI_API_KEYS ?? "")

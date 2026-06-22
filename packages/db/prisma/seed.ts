@@ -49,7 +49,12 @@ async function main() {
   for (const u of demoUsers) {
     const rec = await prisma.user.upsert({
       where: { email: u.email },
-      update: { name: u.name, role: u.role },
+      update: {
+        name: u.name,
+        role: u.role,
+        passwordHash: demoHash,
+        isActive: true,
+      },
       create: { ...u, passwordHash: demoHash },
     });
     if (u.role === "STUDENT") studentId = rec.id;
