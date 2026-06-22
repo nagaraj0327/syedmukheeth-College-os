@@ -9,10 +9,13 @@ import { mainNav, site } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { usePortalAuth } from "@/components/portal/auth-provider";
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
+  const { status, user, logout } = usePortalAuth();
+  const signedIn = status === "authenticated" && !!user;
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -46,7 +49,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {item.label}
             </Link>
@@ -55,15 +58,39 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/login">Sign in</Link>
-          </Button>
-          <Button size="sm" asChild>
-            <Link href="/admissions">
-              Apply now
-              <ArrowRight className="size-4" />
-            </Link>
-          </Button>
+          {signedIn ? (
+            <>
+              <span className="hidden items-center gap-2 pl-1 pr-1 xl:flex">
+                <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                  {user.name.charAt(0)}
+                </span>
+                <span className="max-w-32 truncate text-sm font-medium">
+                  {user.name.split(" ")[0]}
+                </span>
+              </span>
+              <Button size="sm" asChild>
+                <Link href="/zone">
+                  My portal
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={logout}>
+                Sign out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/login">Sign in</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/admissions">
+                  Apply now
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
@@ -102,17 +129,39 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="mt-3 flex flex-col gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/login" onClick={() => setOpen(false)}>
-                Sign in
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/admissions" onClick={() => setOpen(false)}>
-                Apply now
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
+            {signedIn ? (
+              <>
+                <Button asChild>
+                  <Link href="/zone" onClick={() => setOpen(false)}>
+                    My portal
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    logout();
+                    setOpen(false);
+                  }}
+                >
+                  Sign out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" asChild>
+                  <Link href="/login" onClick={() => setOpen(false)}>
+                    Sign in
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/admissions" onClick={() => setOpen(false)}>
+                    Apply now
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
           <p className="mt-4 px-3 text-xs text-muted-foreground">
             {site.contact.phone} • {site.contact.email}
