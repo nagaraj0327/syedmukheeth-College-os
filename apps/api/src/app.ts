@@ -16,9 +16,27 @@ export function createApp() {
 
   app.set("trust proxy", 1);
   app.use(helmet());
+
+  // Allow the explicitly-configured origins (CORS_ORIGIN), any *.vercel.app
+  // deployment (production + previews), and localhost during development.
+  const allowOrigin = (origin: string | undefined): boolean => {
+    if (!origin) return true; // non-browser clients (curl, health checks)
+    if (env.corsOrigins.includes(origin)) return true;
+    try {
+      const { hostname } = new URL(origin);
+      if (hostname === "localhost" || hostname === "127.0.0.1") return true;
+      if (hostname.endsWith(".vercel.app")) return true;
+    } catch {
+      return false;
+    }
+    return false;
+  };
+
   app.use(
     cors({
-      origin: env.corsOrigins,
+      // Reject by omitting CORS headers (browser blocks it) rather than
+      // throwing, which would surface as a noisy 500.
+      origin: (origin, cb) => cb(null, allowOrigin(origin)),
       credentials: true,
     })
   );
