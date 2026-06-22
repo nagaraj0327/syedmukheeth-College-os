@@ -184,6 +184,30 @@ router.get(
 );
 
 router.get(
+  "/courses",
+  asyncHandler(async (_req, res) => {
+    const data = await prisma.course.findMany({
+      where: { isPublished: true },
+      orderBy: { order: "asc" },
+      include: { department: { select: { name: true, slug: true, hodName: true } } },
+    });
+    res.json({ data });
+  })
+);
+
+router.get(
+  "/courses/:slug",
+  asyncHandler(async (req, res) => {
+    const course = await prisma.course.findFirst({
+      where: { slug: req.params.slug, isPublished: true },
+      include: { department: { select: { name: true, slug: true, hodName: true } } },
+    });
+    if (!course) throw new HttpError(404, "Course not found");
+    res.json({ data: course });
+  })
+);
+
+router.get(
   "/library",
   asyncHandler(async (_req, res) => {
     const data = await prisma.libraryResource.findMany({
