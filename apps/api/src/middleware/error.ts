@@ -48,6 +48,15 @@ export function errorHandler(
     return res.status(404).json({ error: "Record not found" });
   }
 
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    (err as { code?: string }).code === "P2003"
+  ) {
+    return res.status(400).json({ error: "Related record not found" });
+  }
+
   console.error("[api] Unhandled error:", err);
   res.status(500).json({
     error: "Internal server error",

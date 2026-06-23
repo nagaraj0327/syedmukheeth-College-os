@@ -35,6 +35,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       .get<{ user: AdminUser }>("/api/auth/me")
       .then((res) => {
         if (!active) return;
+        if (res.user.role !== "ADMIN") {
+          tokenStore.clear();
+          setStatus("unauthenticated");
+          return;
+        }
         setUser(res.user);
         setStatus("authenticated");
       })

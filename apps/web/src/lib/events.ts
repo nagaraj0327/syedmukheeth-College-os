@@ -3,7 +3,7 @@
  * `library.ts`: fetches from the API with ISR and falls back to bundled seed so
  * the page never breaks when the API is unreachable.
  */
-import { API_URL } from "@/lib/api-client";
+import { fetchPublicList } from "@/lib/public-fetch";
 
 export type EventEntry = {
   id: string;
@@ -26,8 +26,6 @@ export type NewsEntry = {
   publishedAt: string;
 };
 
-const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
-
 const seedEvents: EventEntry[] = [
   { id: "se1", title: "Veritas TechFest 2026 - National Hackathon", description: "36-hour national hackathon with mentorship and on-the-spot recruitment.", category: "Flagship", location: "Innovation Hub", startsAt: "2026-07-18T09:00:00Z", endsAt: null, coverImage: null },
   { id: "se2", title: "Industry Connect: AI in Production (Nvidia)", description: "Nvidia engineers on deploying large models at scale.", category: "Guest Lecture", location: "Auditorium A", startsAt: "2026-07-25T10:00:00Z", endsAt: null, coverImage: null },
@@ -39,19 +37,8 @@ const seedNews: NewsEntry[] = [
   { id: "sn2", title: "₹50 Cr Centre for Applied AI inaugurated on campus", excerpt: "The new centre adds GPU clusters and 14 faculty positions.", body: "", category: "Research", coverImage: null, publishedAt: "2026-05-28T00:00:00Z" },
 ];
 
-async function fetchData<T>(path: string, fallback: T[]): Promise<T[]> {
-  try {
-    const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
-    if (!res.ok) return fallback;
-    const json = (await res.json()) as { data?: T[] };
-    return json.data?.length ? json.data : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export const getEvents = () => fetchData<EventEntry>("/api/public/events", seedEvents);
-export const getNews = () => fetchData<NewsEntry>("/api/public/news", seedNews);
+export const getEvents = () => fetchPublicList<EventEntry>("/api/public/events", seedEvents);
+export const getNews = () => fetchPublicList<NewsEntry>("/api/public/news", seedNews);
 
 /** Split events into upcoming (soonest first) and past (most recent first). */
 export function splitEvents(events: EventEntry[]) {

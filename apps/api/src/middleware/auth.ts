@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { prisma } from "@collegeos/db";
 
 import { HttpError } from "../lib/http";
 import { verifyToken, type JwtPayload } from "../lib/jwt";
@@ -13,16 +14,32 @@ declare global {
 }
 
 /** Requires a valid Bearer token; attaches the decoded user to req.user. */
-export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) {
-    throw new HttpError(401, "Authentication required");
+    return next(new HttpError(401, "Authentication required"));
   }
+
+  let tokenUser: JwtPayload;
   try {
-    req.user = verifyToken(header.slice(7));
-    next();
+    tokenUser = verifyToken(header.slice(7));
   } catch {
-    throw new HttpError(401, "Invalid or expired token");
+    return next(new HttpError(401, "Invalid or expired token"));
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: tokenUser.sub },
+      select: { id: true, email: true, role: true, isActive: true },
+    });
+    if (!user?.isActive) {
+      return next(new HttpError(401, "Invalid or expired token"));
+    }
+
+    req.user = { sub: user.id, email: user.email, role: user.role };
+    return next();
+  } catch (err) {
+    return next(err);
   }
 }
 

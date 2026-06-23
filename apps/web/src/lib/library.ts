@@ -3,7 +3,7 @@
  * fetches from the API with ISR and falls back to a bundled seed so the page
  * never breaks when the API is unreachable.
  */
-import { API_URL } from "@/lib/api-client";
+import { fetchPublicList } from "@/lib/public-fetch";
 
 export type LibraryType = "BOOK" | "EBOOK" | "JOURNAL" | "PAPER" | "NOTES";
 
@@ -18,8 +18,6 @@ export type LibraryItem = {
   available: boolean;
 };
 
-const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
-
 const seedLibrary: LibraryItem[] = [
   { id: "s1", title: "Introduction to Algorithms", author: "Cormen, Leiserson, Rivest, Stein", type: "BOOK", subject: "Computer Science", year: 2022, url: null, available: true },
   { id: "s2", title: "Operating System Concepts", author: "Silberschatz, Galvin, Gagne", type: "BOOK", subject: "Computer Science", year: 2018, url: null, available: true },
@@ -29,14 +27,5 @@ const seedLibrary: LibraryItem[] = [
 ];
 
 export async function getLibrary(): Promise<LibraryItem[]> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/library`, {
-      next: { revalidate },
-    });
-    if (!res.ok) return seedLibrary;
-    const json = (await res.json()) as { data?: LibraryItem[] };
-    return json.data?.length ? json.data : seedLibrary;
-  } catch {
-    return seedLibrary;
-  }
+  return fetchPublicList("/api/public/library", seedLibrary);
 }

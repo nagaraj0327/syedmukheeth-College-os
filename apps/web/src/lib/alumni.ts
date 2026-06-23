@@ -2,7 +2,7 @@
  * Server-side data layer for the public alumni directory. Mirrors `cms.ts` /
  * `library.ts` / `events.ts`: ISR fetch with a bundled seed fallback.
  */
-import { API_URL } from "@/lib/api-client";
+import { fetchPublicList } from "@/lib/public-fetch";
 
 export type Alumnus = {
   id: string;
@@ -18,8 +18,6 @@ export type Alumnus = {
   featured: boolean;
 };
 
-const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
-
 const seedAlumni: Alumnus[] = [
   { id: "sa1", name: "Ananya Rao", batchYear: 2024, program: "B.Tech CSE", company: "Google", role: "Software Engineer", location: "Bengaluru", photoUrl: null, linkedinUrl: null, quote: "Veritas taught me to think in systems.", featured: true },
   { id: "sa2", name: "Rohan Mehta", batchYear: 2023, program: "B.Tech ECE", company: "MIT", role: "PhD Candidate", location: "Cambridge, USA", photoUrl: null, linkedinUrl: null, quote: "I co-authored two papers as an undergrad.", featured: true },
@@ -27,14 +25,5 @@ const seedAlumni: Alumnus[] = [
 ];
 
 export async function getAlumni(): Promise<Alumnus[]> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/alumni`, {
-      next: { revalidate },
-    });
-    if (!res.ok) return seedAlumni;
-    const json = (await res.json()) as { data?: Alumnus[] };
-    return json.data?.length ? json.data : seedAlumni;
-  } catch {
-    return seedAlumni;
-  }
+  return fetchPublicList("/api/public/alumni", seedAlumni);
 }

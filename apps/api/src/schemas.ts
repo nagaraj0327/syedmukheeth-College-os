@@ -1,10 +1,33 @@
 import { z } from "zod";
 
 /** Reusable: an optional URL that may also be cleared to null/empty. */
-const optionalUrl = z
+const httpUrl = z
   .string()
   .url()
+  .refine((v) => ["http:", "https:"].includes(new URL(v).protocol), {
+    message: "URL must start with http:// or https://",
+  });
+
+const optionalUrl = httpUrl
   .or(z.literal(""))
+  .nullish()
+  .transform((v) => (v ? v : null));
+
+const optionalLink = z
+  .string()
+  .trim()
+  .refine(
+    (v) => {
+      if (!v) return true;
+      if (v.startsWith("/")) return !v.startsWith("//");
+      try {
+        return ["http:", "https:", "mailto:", "tel:"].includes(new URL(v).protocol);
+      } catch {
+        return false;
+      }
+    },
+    { message: "Link must be a relative path, http(s), mailto, or tel URL" }
+  )
   .nullish()
   .transform((v) => (v ? v : null));
 
@@ -144,7 +167,7 @@ export const testimonialCreate = z.object({
 export const testimonialUpdate = testimonialCreate.partial();
 
 export const galleryCreate = z.object({
-  src: z.string().url(),
+  src: httpUrl,
   alt: z.string().min(2).max(200),
   span: z.enum(["tall", "wide"]).nullish(),
   order: z.number().int().default(0),
@@ -154,9 +177,9 @@ export const galleryUpdate = galleryCreate.partial();
 export const bannerCreate = z.object({
   title: z.string().min(2).max(200),
   subtitle: optionalText,
-  imageUrl: z.string().url(),
+  imageUrl: httpUrl,
   ctaLabel: optionalText,
-  ctaHref: optionalText,
+  ctaHref: optionalLink,
   isActive: z.boolean().default(true),
   order: z.number().int().default(0),
 });

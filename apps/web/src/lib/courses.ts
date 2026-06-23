@@ -2,8 +2,8 @@
  * Server-side data layer for public course pages. Mirrors `cms.ts` /
  * `library.ts`: ISR fetch with a bundled seed fallback so pages never break.
  */
-import { API_URL } from "@/lib/api-client";
 import { programs as seedPrograms } from "@/lib/content";
+import { fetchPublicJson, fetchPublicList } from "@/lib/public-fetch";
 
 export type CourseDept = { name: string; slug: string; hodName: string | null } | null;
 
@@ -18,8 +18,6 @@ export type Course = {
   icon: string;
   department: CourseDept;
 };
-
-const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
 
 /** Matches the slug strategy used by the API/seed (`title-level`). */
 export function courseSlug(title: string, level: string): string {
@@ -44,29 +42,13 @@ const seedCourses: Course[] = seedPrograms.map((p, i) => ({
 }));
 
 export async function getCourses(): Promise<Course[]> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/courses`, {
-      next: { revalidate },
-    });
-    if (!res.ok) return seedCourses;
-    const json = (await res.json()) as { data?: Course[] };
-    return json.data?.length ? json.data : seedCourses;
-  } catch {
-    return seedCourses;
-  }
+  return fetchPublicList("/api/public/courses", seedCourses);
 }
 
 export async function getCourse(slug: string): Promise<Course | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/courses/${slug}`, {
-      next: { revalidate },
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { data?: Course };
-      if (json.data) return json.data;
-    }
-  } catch {
-    // fall through to seed
-  }
+  const json = await fetchPublicJson<{ data?: Course }>(
+    `/api/public/courses/${encodeURIComponent(slug)}`
+  );
+  if (json?.data) return json.data;
   return seedCourses.find((c) => c.slug === slug) ?? null;
 }

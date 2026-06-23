@@ -3,7 +3,8 @@ import dotenv from "dotenv";
 dotenv.config();
 
 function required(name: string, fallback?: string): string {
-  const value = process.env[name] ?? fallback;
+  const value =
+    process.env[name] ?? (process.env.NODE_ENV === "production" ? undefined : fallback);
   if (value === undefined) {
     throw new Error(`Missing required environment variable: ${name}`);
   }

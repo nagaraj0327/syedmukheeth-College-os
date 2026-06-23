@@ -9,9 +9,11 @@
  * `GET /api/public/site-config`.
  */
 import { API_URL } from "@/lib/api-client";
+import { safeHref } from "@/lib/public-fetch";
 import { site } from "@/lib/site";
 
 const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
+const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 export type SiteConfig = {
   collegeName: string;
@@ -87,10 +89,10 @@ export function mergeBranding(raw: unknown): SiteConfig {
       address: str(contact.address, defaultSiteConfig.contact.address),
     },
     social: {
-      twitter: str(social.twitter, defaultSiteConfig.social.twitter),
-      linkedin: str(social.linkedin, defaultSiteConfig.social.linkedin),
-      instagram: str(social.instagram, defaultSiteConfig.social.instagram),
-      youtube: str(social.youtube, defaultSiteConfig.social.youtube),
+      twitter: safeHref(str(social.twitter, defaultSiteConfig.social.twitter), defaultSiteConfig.social.twitter),
+      linkedin: safeHref(str(social.linkedin, defaultSiteConfig.social.linkedin), defaultSiteConfig.social.linkedin),
+      instagram: safeHref(str(social.instagram, defaultSiteConfig.social.instagram), defaultSiteConfig.social.instagram),
+      youtube: safeHref(str(social.youtube, defaultSiteConfig.social.youtube), defaultSiteConfig.social.youtube),
     },
   };
 }
@@ -116,11 +118,11 @@ export async function getSiteConfig(): Promise<SiteConfig> {
  */
 export function brandColorStyle(config: SiteConfig): string {
   const rules: string[] = [];
-  if (config.primaryColor) {
+  if (HEX_COLOR.test(config.primaryColor)) {
     rules.push(`--primary:${config.primaryColor}`);
     rules.push(`--ring:${config.primaryColor}`);
   }
-  if (config.accentColor) {
+  if (HEX_COLOR.test(config.accentColor)) {
     rules.push(`--gold:${config.accentColor}`);
   }
   if (rules.length === 0) return "";

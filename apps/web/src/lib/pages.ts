@@ -5,9 +5,7 @@
  * server-side here. Any field left unset falls back to the page's built-in copy,
  * so pages always render even before an admin customizes them.
  */
-import { API_URL } from "@/lib/api-client";
-
-const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
+import { fetchPublicJson } from "@/lib/public-fetch";
 
 export type AboutContent = {
   heroTitle: string;
@@ -21,18 +19,12 @@ export type AboutContent = {
 export async function getPageContent<T extends object>(
   key: string
 ): Promise<Partial<T>> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/page/${key}`, {
-      next: { revalidate },
-    });
-    if (!res.ok) return {};
-    const data = (await res.json()) as { data: unknown };
-    return data.data && typeof data.data === "object"
-      ? (data.data as Partial<T>)
-      : {};
-  } catch {
-    return {};
-  }
+  const data = await fetchPublicJson<{ data: unknown }>(
+    `/api/public/page/${encodeURIComponent(key)}`
+  );
+  return data?.data && typeof data.data === "object"
+    ? (data.data as Partial<T>)
+    : {};
 }
 
 export const getAboutContent = () => getPageContent<AboutContent>("about");

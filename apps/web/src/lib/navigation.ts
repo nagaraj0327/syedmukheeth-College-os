@@ -6,6 +6,7 @@
  * unset or the API is unreachable.
  */
 import { API_URL } from "@/lib/api-client";
+import { safeHref } from "@/lib/public-fetch";
 import { mainNav as defaultMainNav, footerNav as defaultFooterNav } from "@/lib/site";
 
 const revalidate = Number(process.env.CONTENT_REVALIDATE_SECONDS ?? 60);
@@ -36,15 +37,21 @@ function isItem(v: unknown): v is NavItem {
 export function parseNavigation(raw: unknown): Navigation {
   if (!raw || typeof raw !== "object") return defaultNavigation;
   const b = raw as Record<string, unknown>;
+  const cleanItem = (item: NavItem): NavItem => ({
+    label: item.label,
+    href: safeHref(item.href),
+  });
 
-  const mainNav = Array.isArray(b.mainNav) ? b.mainNav.filter(isItem) : [];
+  const mainNav = Array.isArray(b.mainNav) ? b.mainNav.filter(isItem).map(cleanItem) : [];
   const footerNav = Array.isArray(b.footerNav)
     ? (b.footerNav as unknown[])
         .map((g) => {
           if (!g || typeof g !== "object") return null;
           const group = g as Record<string, unknown>;
           if (typeof group.title !== "string") return null;
-          const links = Array.isArray(group.links) ? group.links.filter(isItem) : [];
+          const links = Array.isArray(group.links)
+            ? group.links.filter(isItem).map(cleanItem)
+            : [];
           return { title: group.title, links };
         })
         .filter((g): g is FooterGroup => g !== null)
