@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Target, Eye, Heart, ShieldCheck } from "lucide-react";
 
-import { site } from "@/lib/site";
 import { stats } from "@/lib/content";
+import { getSiteConfig } from "@/lib/branding";
+import { getAboutContent } from "@/lib/pages";
 import { PageHero } from "@/components/layout/page-hero";
 import { Container, Section, SectionHeading } from "@/components/section";
 import { Reveal } from "@/components/motion/reveal";
 import { CountUp } from "@/components/ui/count-up";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: site.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return { title: "About", description: config.description };
+}
 
 const values = [
   { icon: Target, title: "Mission", body: "To deliver an education that is rigorous, relevant, and radically student-centred - preparing graduates to lead in a changing world." },
@@ -27,13 +28,27 @@ const leadership = [
   { name: "Dr. Sara Thomas", role: "Dean of Research", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80" },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [config, about] = await Promise.all([getSiteConfig(), getAboutContent()]);
+
+  const heroTitle = about.heroTitle || "A legacy of excellence, a future without limits";
+  const heroDescription =
+    about.heroDescription ||
+    `Founded in ${config.established}, ${config.collegeName} has grown into a future-ready university defined by world-class faculty, pioneering research, and graduates who lead.`;
+  const storyHeading = about.storyHeading || "Our story";
+  const storyPara1 =
+    about.storyPara1 ||
+    `What began as a single engineering college in ${config.established} has become a multidisciplinary university spanning engineering, sciences, and management - united by one belief: that education should change the trajectory of a life.`;
+  const storyPara2 =
+    about.storyPara2 ||
+    `Today, ${config.shortName} is home to 12 centres of excellence, a globally connected faculty, and a 27,000-strong alumni network shaping industry and research across more than 40 countries.`;
+
   return (
     <>
       <PageHero
-        eyebrow="About Veritas"
-        title="A legacy of excellence, a future without limits"
-        description={`Founded in ${site.established}, ${site.name} has grown into a future-ready university defined by world-class faculty, pioneering research, and graduates who lead.`}
+        eyebrow={`About ${config.shortName}`}
+        title={heroTitle}
+        description={heroDescription}
         crumbs={[{ label: "About" }]}
       />
 
@@ -50,19 +65,10 @@ export default function AboutPage() {
             />
           </Reveal>
           <Reveal delay={0.1} className="flex flex-col gap-5">
-            <h2 className="text-3xl font-semibold sm:text-4xl">Our story</h2>
-            <p className="leading-relaxed text-muted-foreground">
-              What began as a single engineering college in {site.established} has
-              become a multidisciplinary university spanning engineering, sciences,
-              and management - united by one belief: that education should change
-              the trajectory of a life.
-            </p>
-            <p className="leading-relaxed text-muted-foreground">
-              Today, {site.shortName} is home to 12 centres of excellence, a globally
-              connected faculty, and a 27,000-strong alumni network shaping industry
-              and research across more than 40 countries.
-            </p>
-            <p className="text-sm font-medium text-primary">{site.accreditation}</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">{storyHeading}</h2>
+            <p className="leading-relaxed text-muted-foreground">{storyPara1}</p>
+            <p className="leading-relaxed text-muted-foreground">{storyPara2}</p>
+            <p className="text-sm font-medium text-primary">{config.accreditation}</p>
           </Reveal>
         </Container>
       </Section>

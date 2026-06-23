@@ -26,6 +26,7 @@ export type FieldType =
   | "textarea"
   | "number"
   | "url"
+  | "image"
   | "switch"
   | "select"
   | "date";
@@ -82,7 +83,7 @@ export const resources: ResourceDef[] = [
       { name: "excerpt", label: "Excerpt", type: "textarea", required: true, colSpan: 2 },
       { name: "body", label: "Body", type: "textarea", colSpan: 2 },
       { name: "category", label: "Category", type: "text", defaultValue: "General" },
-      { name: "coverImage", label: "Cover image URL", type: "url" },
+      { name: "coverImage", label: "Cover image", type: "image" },
       { name: "isPublished", label: "Published", type: "switch", defaultValue: true },
     ],
   },
@@ -164,7 +165,7 @@ export const resources: ResourceDef[] = [
       { name: "location", label: "Location", type: "text" },
       { name: "startsAt", label: "Starts at", type: "date", required: true },
       { name: "endsAt", label: "Ends at", type: "date" },
-      { name: "coverImage", label: "Cover image URL", type: "url", colSpan: 2 },
+      { name: "coverImage", label: "Cover image", type: "image", colSpan: 2 },
       { name: "isPublished", label: "Published", type: "switch", defaultValue: true },
     ],
   },
@@ -238,7 +239,7 @@ export const resources: ResourceDef[] = [
       { name: "name", label: "Name", type: "text", required: true, colSpan: 2 },
       { name: "designation", label: "Designation", type: "text", defaultValue: "Assistant Professor" },
       { name: "email", label: "Email", type: "text" },
-      { name: "photoUrl", label: "Photo URL", type: "url", colSpan: 2 },
+      { name: "photoUrl", label: "Photo", type: "image", colSpan: 2 },
       { name: "bio", label: "Bio", type: "textarea", colSpan: 2 },
       { name: "departmentId", label: "Department", type: "select", optionsFrom: "departments" },
       { name: "order", label: "Display order", type: "number", defaultValue: 0 },
@@ -294,7 +295,7 @@ export const resources: ResourceDef[] = [
       { name: "eligibility", label: "Eligibility", type: "textarea", colSpan: 2, help: "e.g. CSE/ECE, no active backlogs" },
       { name: "minCgpa", label: "Minimum CGPA", type: "number", defaultValue: 0 },
       { name: "description", label: "Description", type: "textarea", colSpan: 2 },
-      { name: "logoUrl", label: "Logo URL", type: "url" },
+      { name: "logoUrl", label: "Logo", type: "image" },
       { name: "applyUrl", label: "Apply link", type: "url" },
       { name: "deadline", label: "Application deadline", type: "date" },
       { name: "isOpen", label: "Open for applications", type: "switch", defaultValue: true },
@@ -315,7 +316,7 @@ export const resources: ResourceDef[] = [
     ],
     fields: [
       { name: "name", label: "Name", type: "text", required: true, colSpan: 2 },
-      { name: "logoUrl", label: "Logo URL", type: "url", colSpan: 2 },
+      { name: "logoUrl", label: "Logo", type: "image", colSpan: 2 },
       { name: "order", label: "Display order", type: "number", defaultValue: 0 },
     ],
   },
@@ -340,7 +341,7 @@ export const resources: ResourceDef[] = [
       { name: "company", label: "Company", type: "text" },
       { name: "role", label: "Role", type: "text" },
       { name: "location", label: "Location", type: "text" },
-      { name: "photoUrl", label: "Photo URL", type: "url", colSpan: 2 },
+      { name: "photoUrl", label: "Photo", type: "image", colSpan: 2 },
       { name: "linkedinUrl", label: "LinkedIn URL", type: "url", colSpan: 2 },
       { name: "quote", label: "Quote", type: "textarea", colSpan: 2 },
       { name: "featured", label: "Featured", type: "switch", defaultValue: false },
@@ -364,7 +365,7 @@ export const resources: ResourceDef[] = [
       { name: "quote", label: "Quote", type: "textarea", required: true, colSpan: 2 },
       { name: "name", label: "Name", type: "text", required: true },
       { name: "role", label: "Role / affiliation", type: "text", required: true },
-      { name: "avatarUrl", label: "Avatar URL", type: "url", colSpan: 2 },
+      { name: "avatarUrl", label: "Avatar", type: "image", colSpan: 2 },
       { name: "order", label: "Display order", type: "number", defaultValue: 0 },
       { name: "isPublished", label: "Published", type: "switch", defaultValue: true },
     ],
@@ -416,7 +417,7 @@ export const resources: ResourceDef[] = [
       { key: "order", label: "Order" },
     ],
     fields: [
-      { name: "src", label: "Image URL", type: "url", required: true, colSpan: 2 },
+      { name: "src", label: "Image", type: "image", required: true, colSpan: 2 },
       { name: "alt", label: "Alt text", type: "text", required: true, colSpan: 2 },
       { name: "span", label: "Grid span", type: "select", options: [
         { value: "", label: "Normal" },
@@ -442,7 +443,7 @@ export const resources: ResourceDef[] = [
     fields: [
       { name: "title", label: "Title", type: "text", required: true, colSpan: 2 },
       { name: "subtitle", label: "Subtitle", type: "text", colSpan: 2 },
-      { name: "imageUrl", label: "Image URL", type: "url", required: true, colSpan: 2 },
+      { name: "imageUrl", label: "Image", type: "image", required: true, colSpan: 2 },
       { name: "ctaLabel", label: "Button label", type: "text" },
       { name: "ctaHref", label: "Button link", type: "text" },
       { name: "isActive", label: "Active", type: "switch", defaultValue: true },

@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Settings, ExternalLink } from "lucide-react";
+import {
+  LayoutDashboard,
+  Settings,
+  Users,
+  Palette,
+  Navigation as NavigationIcon,
+  FileText,
+  ExternalLink,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { resources } from "@/lib/admin/resources";
@@ -46,8 +54,16 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
         {resources.map((r) => link(`/admin/${r.key}`, r.label, r.icon))}
 
         <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+          People
+        </p>
+        {link("/admin/users", "Users & access", Users)}
+
+        <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
           Site
         </p>
+        {link("/admin/branding", "Branding & identity", Palette)}
+        {link("/admin/navigation", "Navigation", NavigationIcon)}
+        {link("/admin/pages", "Pages", FileText)}
         {link("/admin/settings", "Homepage & contact", Settings)}
       </nav>
 

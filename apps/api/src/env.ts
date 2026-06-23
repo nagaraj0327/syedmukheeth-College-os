@@ -28,4 +28,18 @@ export const env = {
     .map((k) => k.trim())
     .filter(Boolean),
   geminiModel: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
+  // Cloudinary image uploads. Admins upload via signed requests (the secret
+  // never leaves the server). Empty = uploads disabled (the CMS keeps URL paste).
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME ?? "",
+    apiKey: process.env.CLOUDINARY_API_KEY ?? "",
+    apiSecret: process.env.CLOUDINARY_API_SECRET ?? "",
+    folder: process.env.CLOUDINARY_FOLDER ?? "collegeos",
+  },
 };
+
+/** True when Cloudinary credentials are configured for signed uploads. */
+export function uploadsEnabled(): boolean {
+  const c = env.cloudinary;
+  return Boolean(c.cloudName && c.apiKey && c.apiSecret);
+}

@@ -5,16 +5,18 @@ import Link from "next/link";
 import { Menu, X, ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { mainNav, site } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { usePortalAuth } from "@/components/portal/auth-provider";
+import { useBranding, useNavigation } from "@/components/branding/branding-provider";
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const { status, user, logout } = usePortalAuth();
+  const brand = useBranding();
+  const { mainNav } = useNavigation();
   const signedIn = status === "authenticated" && !!user;
 
   React.useEffect(() => {
@@ -164,7 +166,7 @@ export function SiteHeader() {
             )}
           </div>
           <p className="mt-4 px-3 text-xs text-muted-foreground">
-            {site.contact.phone} • {site.contact.email}
+            {brand.contact.phone} • {brand.contact.email}
           </p>
         </nav>
       </div>

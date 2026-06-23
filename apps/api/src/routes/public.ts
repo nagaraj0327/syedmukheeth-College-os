@@ -173,6 +173,40 @@ router.get(
   })
 );
 
+/**
+ * Lightweight site-wide config (branding + navigation) read by the root layout
+ * on every page. Kept separate from /content so per-page chrome doesn't pull the
+ * full landing aggregate. Returns null for unset keys (the web falls back to its
+ * bundled defaults).
+ */
+router.get(
+  "/site-config",
+  asyncHandler(async (_req, res) => {
+    const settings = await prisma.setting.findMany({
+      where: { key: { in: ["branding", "navigation"] } },
+    });
+    const map = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+    res.json({
+      branding: map.branding ?? null,
+      navigation: map.navigation ?? null,
+    });
+  })
+);
+
+/**
+ * Editable copy for a public page (e.g. About). Stored as the `page:<key>`
+ * Setting. Returns null when unset so the web falls back to its built-in copy.
+ */
+router.get(
+  "/page/:key",
+  asyncHandler(async (req, res) => {
+    const setting = await prisma.setting.findUnique({
+      where: { key: `page:${req.params.key}` },
+    });
+    res.json({ data: setting?.value ?? null });
+  })
+);
+
 router.get(
   "/alumni",
   asyncHandler(async (_req, res) => {

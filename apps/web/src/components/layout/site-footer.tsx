@@ -1,18 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { Mail, MapPin, Phone, Linkedin, Twitter, Instagram, Youtube } from "lucide-react";
 
-import { site, footerNav } from "@/lib/site";
 import { Logo } from "@/components/layout/logo";
 import { Container } from "@/components/section";
-
-const social = [
-  { icon: Twitter, href: site.social.twitter, label: "Twitter" },
-  { icon: Linkedin, href: site.social.linkedin, label: "LinkedIn" },
-  { icon: Instagram, href: site.social.instagram, label: "Instagram" },
-  { icon: Youtube, href: site.social.youtube, label: "YouTube" },
-];
+import { useBranding, useNavigation } from "@/components/branding/branding-provider";
 
 export function SiteFooter() {
+  const brand = useBranding();
+  const { footerNav } = useNavigation();
+  const social = [
+    { icon: Twitter, href: brand.social.twitter, label: "Twitter" },
+    { icon: Linkedin, href: brand.social.linkedin, label: "LinkedIn" },
+    { icon: Instagram, href: brand.social.instagram, label: "Instagram" },
+    { icon: Youtube, href: brand.social.youtube, label: "YouTube" },
+  ];
+
   return (
     <footer className="border-t border-border bg-muted/40">
       <Container className="py-16">
@@ -20,23 +24,23 @@ export function SiteFooter() {
           <div className="flex flex-col gap-5">
             <Logo />
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {site.description}
+              {brand.description}
             </p>
             <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-                {site.contact.address}
+                {brand.contact.address}
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="size-4 shrink-0 text-primary" />
-                <a href={`tel:${site.contact.phone}`} className="hover:text-foreground">
-                  {site.contact.phone}
+                <a href={`tel:${brand.contact.phone}`} className="hover:text-foreground">
+                  {brand.contact.phone}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="size-4 shrink-0 text-primary" />
-                <a href={`mailto:${site.contact.email}`} className="hover:text-foreground">
-                  {site.contact.email}
+                <a href={`mailto:${brand.contact.email}`} className="hover:text-foreground">
+                  {brand.contact.email}
                 </a>
               </li>
             </ul>
@@ -68,7 +72,7 @@ export function SiteFooter() {
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row">
           <div className="flex flex-col items-center gap-1 sm:items-start">
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} {site.name}. All rights reserved.
+              © {new Date().getFullYear()} {brand.collegeName}. All rights reserved.
             </p>
             <p className="text-sm text-muted-foreground">
               Designed &amp; built by{" "}

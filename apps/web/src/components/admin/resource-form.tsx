@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { ImageUpload } from "@/components/admin/image-upload";
 
 type Values = Record<string, unknown>;
 
@@ -207,6 +208,19 @@ function Field({
           {field.help && <span className="text-xs text-muted-foreground">{field.help}</span>}
         </div>
         <Switch id={field.name} checked={Boolean(value)} onCheckedChange={onChange} />
+      </div>
+    );
+  }
+
+  if (field.type === "image") {
+    return (
+      <div className={span}>
+        <ImageUpload
+          label={field.label + (field.required ? " *" : "")}
+          value={String(value ?? "")}
+          onChange={onChange}
+          help={field.help}
+        />
       </div>
     );
   }

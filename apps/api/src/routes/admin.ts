@@ -1,10 +1,13 @@
 import { Router } from "express";
+import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import { prisma } from "@collegeos/db";
 
 import { adminCrudRouter } from "../lib/crud";
-import { asyncHandler, notFound } from "../lib/http";
+import { asyncHandler, HttpError, notFound } from "../lib/http";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { slugify } from "../lib/slug";
+import { env, uploadsEnabled } from "../env";
 import {
   newsCreate,
   newsUpdate,
@@ -37,6 +40,9 @@ import {
   applicationCreate,
   applicationUpdate,
   settingUpdate,
+  userCreate,
+  userUpdate,
+  passwordReset,
 } from "../schemas";
 
 const router = Router();
@@ -341,5 +347,181 @@ settings.put(
 );
 
 router.use("/settings", settings);
+
+// --- User & access management -----------------------------------------------
+// Bespoke (not the generic CRUD factory) because of password hashing and the
+// safety rails that stop an admin from locking everyone — or themselves — out.
+const users = Router();
+users.use(requireAuth, requireRole("ADMIN"));
+
+/** Fields safe to return to the client — never the password hash. */
+const userSelect = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  isActive: true,
+  lastLoginAt: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+/** Number of admins who can currently sign in (active + ADMIN role). */
+function countActiveAdmins() {
+  return prisma.user.count({ where: { role: "ADMIN", isActive: true } });
+}
+
+users.get(
+  "/",
+  asyncHandler(async (_req, res) => {
+    const data = await prisma.user.findMany({
+      select: userSelect,
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({ data });
+  })
+);
+
+users.post(
+  "/",
+  asyncHandler(async (req, res) => {
+    const input = userCreate.parse(req.body);
+    const email = input.email.toLowerCase();
+
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) throw new HttpError(409, "A user with that email already exists");
+
+    const passwordHash = await bcrypt.hash(input.password, 10);
+    const created = await prisma.user.create({
+      data: {
+        name: input.name,
+        email,
+        passwordHash,
+        role: input.role,
+        isActive: input.isActive,
+      },
+      select: userSelect,
+    });
+    res.status(201).json({ data: created });
+  })
+);
+
+users.put(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const input = userUpdate.parse(req.body);
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!target) throw notFound("User");
+
+    const isSelf = req.user!.sub === target.id;
+    const demoting = input.role !== undefined && input.role !== target.role && target.role === "ADMIN";
+    const deactivating = input.isActive === false && target.isActive;
+
+    // Self-protection: an admin can't strip their own access.
+    if (isSelf && demoting) {
+      throw new HttpError(400, "You can't change your own role");
+    }
+    if (isSelf && deactivating) {
+      throw new HttpError(400, "You can't deactivate your own account");
+    }
+
+    // Org-protection: never remove the last admin who can sign in.
+    if ((demoting || deactivating) && (await countActiveAdmins()) <= 1) {
+      throw new HttpError(400, "This is the last active admin — promote another admin first");
+    }
+
+    const data: Record<string, unknown> = {};
+    if (input.name !== undefined) data.name = input.name;
+    if (input.role !== undefined) data.role = input.role;
+    if (input.isActive !== undefined) data.isActive = input.isActive;
+    if (input.email !== undefined) {
+      const email = input.email.toLowerCase();
+      if (email !== target.email) {
+        const clash = await prisma.user.findUnique({ where: { email } });
+        if (clash) throw new HttpError(409, "A user with that email already exists");
+        data.email = email;
+      }
+    }
+    if (input.password !== undefined) {
+      data.passwordHash = await bcrypt.hash(input.password, 10);
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: target.id },
+      data,
+      select: userSelect,
+    });
+    res.json({ data: updated });
+  })
+);
+
+users.post(
+  "/:id/reset-password",
+  asyncHandler(async (req, res) => {
+    const { password } = passwordReset.parse(req.body);
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!target) throw notFound("User");
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await prisma.user.update({
+      where: { id: target.id },
+      data: { passwordHash },
+    });
+    res.status(204).end();
+  })
+);
+
+users.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!target) throw notFound("User");
+
+    if (req.user!.sub === target.id) {
+      throw new HttpError(400, "You can't delete your own account");
+    }
+    if (
+      target.role === "ADMIN" &&
+      target.isActive &&
+      (await countActiveAdmins()) <= 1
+    ) {
+      throw new HttpError(400, "This is the last active admin — promote another admin first");
+    }
+
+    await prisma.user.delete({ where: { id: target.id } });
+    res.status(204).end();
+  })
+);
+
+router.use("/users", users);
+
+// --- Image uploads (Cloudinary signed direct-upload) ------------------------
+// The browser uploads the file straight to Cloudinary; we only mint a short
+// signature here so the API secret never leaves the server.
+const uploads = Router();
+uploads.use(requireAuth, requireRole("ADMIN"));
+
+uploads.post(
+  "/sign",
+  asyncHandler(async (_req, res) => {
+    if (!uploadsEnabled()) {
+      throw new HttpError(503, "Image uploads are not configured");
+    }
+    const { cloudName, apiKey, apiSecret, folder } = env.cloudinary;
+    const timestamp = Math.floor(Date.now() / 1000);
+
+    // Cloudinary signs the alphabetically-sorted params (excluding file/api_key)
+    // joined as key=value&… with the API secret appended, hashed with SHA-1.
+    const toSign = `folder=${folder}&timestamp=${timestamp}`;
+    const signature = crypto
+      .createHash("sha1")
+      .update(toSign + apiSecret)
+      .digest("hex");
+
+    res.json({ data: { cloudName, apiKey, timestamp, folder, signature } });
+  })
+);
+
+router.use("/uploads", uploads);
 
 export default router;

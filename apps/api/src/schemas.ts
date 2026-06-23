@@ -18,6 +18,36 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+/** Roles an admin may assign through the user-management screen. */
+const roleEnum = z.enum([
+  "STUDENT",
+  "FACULTY",
+  "HOD",
+  "PLACEMENT_OFFICER",
+  "ADMIN",
+]);
+
+export const userCreate = z.object({
+  name: z.string().min(2).max(120),
+  email: z.string().email(),
+  password: z.string().min(8).max(100),
+  role: roleEnum.default("STUDENT"),
+  isActive: z.boolean().default(true),
+});
+
+export const userUpdate = z.object({
+  name: z.string().min(2).max(120).optional(),
+  email: z.string().email().optional(),
+  role: roleEnum.optional(),
+  isActive: z.boolean().optional(),
+  /** Optional inline password change; omit to leave unchanged. */
+  password: z.string().min(8).max(100).optional(),
+});
+
+export const passwordReset = z.object({
+  password: z.string().min(8).max(100),
+});
+
 export const newsCreate = z.object({
   title: z.string().min(3).max(200),
   excerpt: z.string().min(3).max(500),
