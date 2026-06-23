@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/portal/notification-bell";
 import {
   usePortalAuth,
   roleLabel,
@@ -80,6 +81,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
             {user.name.charAt(0)}
           </span>
+          <NotificationBell />
           <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={logout} aria-label="Sign out">
             <LogOut className="size-4" />

@@ -9,6 +9,7 @@ import {
   Palette,
   Navigation as NavigationIcon,
   FileText,
+  Megaphone,
   ExternalLink,
 } from "lucide-react";
 
@@ -57,6 +58,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
           People
         </p>
         {link("/admin/users", "Users & access", Users)}
+        {link("/admin/announcements", "Send announcement", Megaphone)}
 
         <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
           Site
