@@ -34,6 +34,26 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  // If the viewport grows while the sheet is open, restore normal page scroll
+  // as soon as the full desktop navigation takes over.
+  React.useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1536px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+
   return (
     <header
       className={cn(
@@ -43,26 +63,26 @@ export function SiteHeader() {
           : "border-b border-transparent bg-transparent"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between container-px">
-        <Logo />
+      <div className="mx-auto flex h-16 w-full max-w-[96rem] items-center justify-between gap-3 container-px 2xl:px-8">
+        <Logo className="max-w-[calc(100%-6rem)] shrink 2xl:max-w-56" />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 2xl:flex" aria-label="Primary">
           {mainNav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 2xl:flex">
           <ThemeToggle />
           {signedIn ? (
             <>
-              <span className="hidden items-center gap-2 pl-1 pr-1 xl:flex">
+              <span className="hidden items-center gap-2 pl-1 pr-1 min-[1720px]:flex">
                 <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                   {user.name.charAt(0)}
                 </span>
@@ -95,7 +115,7 @@ export function SiteHeader() {
           )}
         </div>
 
-        <div className="flex items-center gap-1 lg:hidden">
+        <div className="flex shrink-0 items-center gap-1 2xl:hidden">
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -112,8 +132,10 @@ export function SiteHeader() {
       {/* Mobile sheet */}
       <div
         className={cn(
-          "lg:hidden overflow-hidden border-b border-border bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-300",
-          open ? "max-h-[90vh] opacity-100" : "max-h-0 opacity-0"
+          "border-b border-border bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-300 2xl:hidden",
+          open
+            ? "max-h-[calc(100dvh-4rem)] overflow-y-auto opacity-100"
+            : "max-h-0 overflow-hidden opacity-0"
         )}
       >
         <nav
