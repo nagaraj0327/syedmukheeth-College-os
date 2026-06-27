@@ -26,6 +26,24 @@ function toDatetimeLocal(value: unknown): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/**
+ * Pulls per-field messages out of the API's 422 payload. The API sends Zod's
+ * `flatten()` shape: `{ fieldErrors: { name: ["msg", …] }, formErrors: [...] }`.
+ */
+function extractFieldErrors(details: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!details || typeof details !== "object") return out;
+  const fe = (details as { fieldErrors?: Record<string, string[]> }).fieldErrors;
+  if (fe && typeof fe === "object") {
+    for (const [key, msgs] of Object.entries(fe)) {
+      if (Array.isArray(msgs) && msgs[0]) out[key] = msgs[0];
+    }
+  }
+  const form = (details as { formErrors?: string[] }).formErrors;
+  if (Array.isArray(form) && form[0] && !out._form) out._form = form[0];
+  return out;
+}
+
 function initialValues(resource: ResourceDef, record: Values | null): Values {
   const out: Values = {};
   for (const f of resource.fields) {
@@ -59,6 +77,7 @@ export function ResourceForm({
   );
   const [loading, setLoading] = React.useState(!isNew);
   const [submitting, setSubmitting] = React.useState(false);
+  const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [relOptions, setRelOptions] = React.useState<
     Record<string, { value: string; label: string }[]>
   >({});
@@ -129,6 +148,7 @@ export function ResourceForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setFieldErrors({});
     try {
       const payload = buildPayload();
       if (isNew) {
@@ -142,7 +162,12 @@ export function ResourceForm({
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) {
-        toast.error("Please check the highlighted fields");
+        // Validation failure: pull Zod's field errors so the admin sees exactly
+        // which field is wrong and why, inline, instead of a generic message.
+        const fieldErrors = extractFieldErrors(err.details);
+        setFieldErrors(fieldErrors);
+        const first = Object.values(fieldErrors)[0];
+        toast.error(first ?? "Please check the highlighted fields");
       } else {
         toast.error(err instanceof ApiError ? err.message : "Something went wrong");
       }
@@ -164,13 +189,29 @@ export function ResourceForm({
       onSubmit={handleSubmit}
       className="grid gap-5 rounded-2xl border border-border bg-card p-6 shadow-soft sm:grid-cols-2"
     >
+      {fieldErrors._form && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive sm:col-span-2">
+          {fieldErrors._form}
+        </p>
+      )}
+
       {resource.fields.map((f) => (
         <Field
           key={f.name}
           field={f}
           value={values[f.name]}
           options={f.options ?? relOptions[f.name]}
-          onChange={(v) => setField(f.name, v)}
+          error={fieldErrors[f.name]}
+          onChange={(v) => {
+            setField(f.name, v);
+            if (fieldErrors[f.name]) {
+              setFieldErrors((prev) => {
+                const next = { ...prev };
+                delete next[f.name];
+                return next;
+              });
+            }
+          }}
         />
       ))}
 
@@ -191,11 +232,13 @@ function Field({
   field,
   value,
   options,
+  error,
   onChange,
 }: {
   field: FieldDef;
   value: unknown;
   options?: { value: string; label: string }[];
+  error?: string;
   onChange: (value: unknown) => void;
 }) {
   const span = field.colSpan === 2 ? "sm:col-span-2" : "";
@@ -205,7 +248,11 @@ function Field({
       <div className={cn("flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3", span)}>
         <div className="flex flex-col">
           <Label htmlFor={field.name}>{field.label}</Label>
-          {field.help && <span className="text-xs text-muted-foreground">{field.help}</span>}
+          {error ? (
+            <span className="text-xs text-destructive">{error}</span>
+          ) : (
+            field.help && <span className="text-xs text-muted-foreground">{field.help}</span>
+          )}
         </div>
         <Switch id={field.name} checked={Boolean(value)} onCheckedChange={onChange} />
       </div>
@@ -221,6 +268,7 @@ function Field({
           onChange={onChange}
           help={field.help}
         />
+        {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
       </div>
     );
   }
@@ -275,8 +323,12 @@ function Field({
         />
       )}
 
-      {field.help && (
-        <span className="text-xs text-muted-foreground">{field.help}</span>
+      {error ? (
+        <span className="text-xs text-destructive">{error}</span>
+      ) : (
+        field.help && (
+          <span className="text-xs text-muted-foreground">{field.help}</span>
+        )
       )}
     </div>
   );

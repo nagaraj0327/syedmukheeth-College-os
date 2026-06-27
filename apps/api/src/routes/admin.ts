@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@collegeos/db";
 
 import { adminCrudRouter } from "../lib/crud";
+import { triggerRevalidate } from "../lib/revalidate";
 import { asyncHandler, HttpError, notFound } from "../lib/http";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { slugify } from "../lib/slug";
@@ -342,6 +343,7 @@ settings.put(
       update: { value },
       create: { key: req.params.key, value },
     });
+    triggerRevalidate();
     res.json({ data: item });
   })
 );

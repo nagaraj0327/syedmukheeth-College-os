@@ -37,6 +37,12 @@ export const env = {
     apiSecret: process.env.CLOUDINARY_API_SECRET ?? "",
     folder: process.env.CLOUDINARY_FOLDER ?? "collegeos",
   },
+  // On-demand revalidation: after an admin write, the API pings the web app so
+  // CMS edits go live instantly. Both empty = falls back to time-based ISR.
+  revalidate: {
+    webUrl: process.env.WEB_URL ?? "",
+    revalidateSecret: process.env.REVALIDATE_SECRET ?? "",
+  },
 };
 
 /** True when Cloudinary credentials are configured for signed uploads. */

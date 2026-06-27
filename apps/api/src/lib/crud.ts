@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { ZodTypeAny } from "zod";
 
 import { asyncHandler, notFound } from "./http";
+import { triggerRevalidate } from "./revalidate";
 import { requireAuth, requireRole } from "../middleware/auth";
 
 /**
@@ -61,6 +62,7 @@ export function adminCrudRouter(opts: CrudOptions): Router {
       const parsed = opts.createSchema.parse(req.body) as Record<string, unknown>;
       const data = opts.transform ? opts.transform(parsed) : parsed;
       const created = await opts.model.create({ data });
+      triggerRevalidate();
       res.status(201).json({ data: created });
     })
   );
@@ -74,6 +76,7 @@ export function adminCrudRouter(opts: CrudOptions): Router {
         where: { id: req.params.id },
         data,
       });
+      triggerRevalidate();
       res.json({ data: updated });
     })
   );
@@ -82,6 +85,7 @@ export function adminCrudRouter(opts: CrudOptions): Router {
     "/:id",
     asyncHandler(async (req, res) => {
       await opts.model.delete({ where: { id: req.params.id } });
+      triggerRevalidate();
       res.status(204).end();
     })
   );
